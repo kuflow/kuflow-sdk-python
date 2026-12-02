@@ -39,6 +39,7 @@ from .operations import (
     GroupOperations,
     KmsOperations,
     PrincipalOperations,
+    ProcessDefinitionOperations,
     ProcessItemOperations,
     ProcessOperations,
     RobotOperations,
@@ -185,6 +186,8 @@ class KuFlowRestClient:  # pylint: disable=client-accepts-api-version-keyword
     :type vault: kuflow.rest.client.operations.VaultOperations
     :ivar principal: PrincipalOperations operations
     :type principal: kuflow.rest.client.operations.PrincipalOperations
+    :ivar process_definition: ProcessDefinitionOperations operations
+    :type process_definition: kuflow.rest.client.operations.ProcessDefinitionOperations
     :ivar process: ProcessOperations operations
     :type process: kuflow.rest.client.operations.ProcessOperations
     :ivar task: TaskOperations operations
@@ -247,6 +250,7 @@ class KuFlowRestClient:  # pylint: disable=client-accepts-api-version-keyword
         self.principal = PrincipalOperations(self._kuflow_client)
         self.group = GroupOperations(self._kuflow_client)
         self.tenant_user = TenantUserOperations(self._kuflow_client)
+        self.process_definition = ProcessDefinitionOperations(self._kuflow_client)
         self.process = ProcessOperations(self._kuflow_client)
         self.process_item = ProcessItemOperations(self._kuflow_client)
         self.worker = WorkerOperations(self._kuflow_client)

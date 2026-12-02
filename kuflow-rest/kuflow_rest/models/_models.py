@@ -22,6 +22,7 @@
 # SOFTWARE.
 #
 
+from datetime import datetime
 from typing import IO, Optional
 
 from .._generated.models import PrincipalType
@@ -94,7 +95,16 @@ class KuFlowFile:
     File class
     """
 
-    def __init__(self, original: str, uri: str, type: str, name: str, size: int, original_name: Optional[str]):
+    def __init__(
+        self,
+        original: str,
+        uri: str,
+        type: str,
+        name: str,
+        size: int,
+        original_name: Optional[str],
+        deleted_at: Optional[datetime] = None,
+    ):
         """
         Parameters:
             original: Original value,
@@ -104,6 +114,9 @@ class KuFlowFile:
             name: File name, ie: name-xxxx.pdf
             size: File size in bytes, ie: 500
             original_name: Original name, ie: dummy.pdf
+            deleted_at: When the content of the document was deleted by the document retention of its process
+              definition, ie: 2026-12-01T10:00:00Z. Its reference is kept, but downloading it answers 404.
+              None while the content is available.
         """
         self.original = original
         self.uri = uri
@@ -111,6 +124,7 @@ class KuFlowFile:
         self.name = name
         self.size = size
         self.original_name = original_name
+        self.deleted_at = deleted_at
 
     def __str__(self):
         return self.original

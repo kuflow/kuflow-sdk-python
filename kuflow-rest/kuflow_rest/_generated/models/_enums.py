@@ -140,12 +140,73 @@ class ProcessActionType(str, Enum, metaclass=CaseInsensitiveEnumMeta):
     SEND_WORKFLOW_SIGNAL = "SEND_WORKFLOW_SIGNAL"
 
 
+class ProcessDefinitionFormType(str, Enum, metaclass=CaseInsensitiveEnumMeta):
+    """ProcessDefinitionFormType."""
+
+    FORMIO = "FORMIO"
+    JSON_FORMS = "JSON_FORMS"
+
+
+class ProcessDefinitionRbacPrincipalType(str, Enum, metaclass=CaseInsensitiveEnumMeta):
+    """ProcessDefinitionRbacPrincipalType."""
+
+    TENANT_USER = "TENANT_USER"
+    GROUP = "GROUP"
+    API_KEY = "API_KEY"
+    PROCESS_INITIATOR = "PROCESS_INITIATOR"
+    EXPRESSION = "EXPRESSION"
+
+
+class ProcessDefinitionSchedulerOverlapPolicy(str, Enum, metaclass=CaseInsensitiveEnumMeta):
+    """ProcessDefinitionSchedulerOverlapPolicy."""
+
+    SKIP = "SKIP"
+    ALLOW_ALL = "ALLOW_ALL"
+
+
+class ProcessDefinitionState(str, Enum, metaclass=CaseInsensitiveEnumMeta):
+    """State of a Process Definition: DRAFT if it was never published, PUBLISHED if processes can be
+    created from it, and UNPUBLISHED if no process can be created from it anymore.
+    """
+
+    DRAFT = "DRAFT"
+    PUBLISHED = "PUBLISHED"
+    UNPUBLISHED = "UNPUBLISHED"
+
+
+class ProcessDefinitionVersionState(str, Enum, metaclass=CaseInsensitiveEnumMeta):
+    """State of a version of a Process Definition: DRAFT while it is being edited, CURRENT for the one
+    that new processes use, and SUPERSEDED once a later one was published.
+    """
+
+    DRAFT = "DRAFT"
+    CURRENT = "CURRENT"
+    SUPERSEDED = "SUPERSEDED"
+
+
+class ProcessDefinitionWorkflowEngine(str, Enum, metaclass=CaseInsensitiveEnumMeta):
+    """What runs the processes of a Process Definition."""
+
+    TEMPORAL = "TEMPORAL"
+    WEBHOOK = "WEBHOOK"
+    SERVERLESS_WORKFLOW = "SERVERLESS_WORKFLOW"
+    SERVERLESS_WORKFLOW_V2 = "SERVERLESS_WORKFLOW_V2"
+    NONE = "NONE"
+
+
 class ProcessItemAiAssistanceState(str, Enum, metaclass=CaseInsensitiveEnumMeta):
     """State of an AI assistance run."""
 
     PENDING = "PENDING"
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
+
+
+class ProcessItemDefinitionType(str, Enum, metaclass=CaseInsensitiveEnumMeta):
+    """ProcessItemDefinitionType."""
+
+    TASK = "TASK"
+    THREAD = "THREAD"
 
 
 class ProcessItemTaskLogLevel(str, Enum, metaclass=CaseInsensitiveEnumMeta):

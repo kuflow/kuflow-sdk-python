@@ -48,6 +48,7 @@ from .operations import (
     GroupOperations,
     KmsOperations,
     PrincipalOperations,
+    ProcessDefinitionOperations,
     ProcessItemOperations,
     ProcessOperations,
     RobotOperations,
@@ -122,6 +123,11 @@ class KuFlowRestClient:  # pylint: disable=client-accepts-api-version-keyword,to
     with its
       metadata using the format
     ``kuflow-file:uri=<ku-uri>;type=<media-type>;size=<bytes>;name=<file-name>;``.
+      A document deleted by the document retention of its process definition keeps its reference in
+    the value,
+      with one more key, ``deleted-at=<date-time>`` (ISO 8601): its content is gone and downloading
+    it answers ``404``.
+      Clients must ignore the keys they do not know.
 
     Operations that receive a document URI accept both the full ``kuflow-file:`` reference and the
     inner
@@ -146,6 +152,8 @@ class KuFlowRestClient:  # pylint: disable=client-accepts-api-version-keyword,to
     :vartype tenant: kuflow.rest.aio.operations.TenantOperations
     :ivar tenant_user: TenantUserOperations operations
     :vartype tenant_user: kuflow.rest.aio.operations.TenantUserOperations
+    :ivar process_definition: ProcessDefinitionOperations operations
+    :vartype process_definition: kuflow.rest.aio.operations.ProcessDefinitionOperations
     :ivar process: ProcessOperations operations
     :vartype process: kuflow.rest.aio.operations.ProcessOperations
     :ivar process_item: ProcessItemOperations operations
@@ -198,6 +206,9 @@ class KuFlowRestClient:  # pylint: disable=client-accepts-api-version-keyword,to
         self.group = GroupOperations(self._client, self._config, self._serialize, self._deserialize)
         self.tenant = TenantOperations(self._client, self._config, self._serialize, self._deserialize)
         self.tenant_user = TenantUserOperations(self._client, self._config, self._serialize, self._deserialize)
+        self.process_definition = ProcessDefinitionOperations(
+            self._client, self._config, self._serialize, self._deserialize
+        )
         self.process = ProcessOperations(self._client, self._config, self._serialize, self._deserialize)
         self.process_item = ProcessItemOperations(self._client, self._config, self._serialize, self._deserialize)
         self.business_artifact = BusinessArtifactOperations(
