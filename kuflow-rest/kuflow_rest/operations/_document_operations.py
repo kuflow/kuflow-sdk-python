@@ -28,6 +28,7 @@ from typing import Any, Optional
 
 from .. import models as _models
 from .._generated import KuFlowRestClient as KuFlowRestClientGenerated
+from ._document_retention import check_document_content_not_deleted
 
 
 class DocumentOperations:
@@ -91,10 +92,17 @@ class DocumentOperations:
         The credentials must be able to read the resource that owns the document; a document outside their
         reach, or a uri that does not resolve to a document, answers ``404``.
 
+        A ``kuflow-file:`` reference with ``deleted-at`` names a document whose content was deleted by the
+        document retention of its process definition: the API would answer ``404``, so a ``ValueError`` is raised
+        at once and no request is sent. A plain ``ku:`` uri is always sent as it is.
+
         :keyword document_uri: Document URI to download, in ``kuflow-file:`` or ``ku:`` form. Required.
         :type document_uri: str
         :return: Iterator[bytes]
         :rtype: Iterator[bytes]
+        :raises ValueError: When the ``kuflow-file:`` reference has ``deleted-at``.
         :raises ~azure.core.exceptions.HttpResponseError:
         """
+        check_document_content_not_deleted(document_uri)
+
         return self._kuflow_client.document.download_document(document_uri=document_uri, **kwargs)

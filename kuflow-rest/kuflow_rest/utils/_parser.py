@@ -23,7 +23,10 @@
 #
 
 import urllib.parse
+from datetime import datetime
 from typing import Optional, Union
+
+import isodate  # type: ignore
 
 from ..models import KuFlowFile, KuFlowGroup, KuFlowPrincipal, PrincipalType
 
@@ -55,11 +58,20 @@ def parse_kuflow_file(original: str) -> Optional[KuFlowFile]:
     except ValueError:
         size = None
     original_name: Optional[str] = str(key_value_map["original-name"]) if "original-name" in key_value_map else None
+    deleted_at: Optional[datetime] = _parse_datetime(key_value_map.get("deleted-at"))
 
     if (uri is None) or (type is None) or (name is None) or (size is None):
         return None
 
-    return KuFlowFile(original=original, uri=uri, type=type, name=name, size=size, original_name=original_name)
+    return KuFlowFile(
+        original=original,
+        uri=uri,
+        type=type,
+        name=name,
+        size=size,
+        original_name=original_name,
+        deleted_at=deleted_at,
+    )
 
 
 def parse_kuflow_principal(original: str) -> Optional[KuFlowPrincipal]:
@@ -143,3 +155,13 @@ def encode(value: Optional[str]) -> str:
         return ""
 
     return urllib.parse.quote(value.strip(), safe="")
+
+
+def _parse_datetime(value: Optional[str]) -> Optional[datetime]:
+    if value is None or value.strip() == "":
+        return None
+
+    try:
+        return isodate.parse_datetime(value.strip())
+    except ValueError:
+        return None

@@ -3289,6 +3289,861 @@ class ProcessCreateParams(_serialization.Model):
         self.related_process_id = related_process_id
 
 
+class ProcessDefinition(AbstractAudited):
+    """A whole Process Definition at one of its versions. Its parts refer to each other by code: the
+    forms of the definition and of its tasks, and the task or thread of an action.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar created_by: Who create this model.
+    :vartype created_by: str
+    :ivar created_at: When this model was created.
+    :vartype created_at: ~datetime.datetime
+    :ivar last_modified_by: Who was last update this model.
+    :vartype last_modified_by: str
+    :ivar last_modified_at: When this model type was last updated.
+    :vartype last_modified_at: ~datetime.datetime
+    :ivar id: Required.
+    :vartype id: str
+    :ivar code: Required.
+    :vartype code: str
+    :ivar name: Required.
+    :vartype name: str
+    :ivar description:
+    :vartype description: str
+    :ivar tenant_id: Required.
+    :vartype tenant_id: str
+    :ivar state: State of a Process Definition: DRAFT if it was never published, PUBLISHED if
+     processes can be created from it, and UNPUBLISHED if no process can be created from it anymore.
+     Required. Known values are: "DRAFT", "PUBLISHED", and "UNPUBLISHED".
+    :vartype state: str or ~kuflow.rest.models.ProcessDefinitionState
+    :ivar version: Required.
+    :vartype version: ~kuflow.rest.models.ProcessDefinitionVersion
+    :ivar revision: A hash of the whole definition at this version. Any change in it gives another
+     one, including a change in its permissions or its schedulers. Required.
+    :vartype revision: str
+    :ivar encrypted:
+    :vartype encrypted: bool
+    :ivar id_sequential_support:
+    :vartype id_sequential_support: bool
+    :ivar document_retention_days: The days the documents of its finished processes are kept,
+     counted from when a process is closed (no task left open and no action running). Then their
+     content is deleted: the processes, their values and their history stay, and each reference gets
+     ``deleted-at``. Absent, the documents are kept for ever.
+    :vartype document_retention_days: int
+    :ivar start_available_date:
+    :vartype start_available_date: ~datetime.datetime
+    :ivar end_available_date:
+    :vartype end_available_date: ~datetime.datetime
+    :ivar workflow_engine: What runs the processes of a Process Definition. Required. Known values
+     are: "TEMPORAL", "WEBHOOK", "SERVERLESS_WORKFLOW", "SERVERLESS_WORKFLOW_V2", and "NONE".
+    :vartype workflow_engine: str or ~kuflow.rest.models.ProcessDefinitionWorkflowEngine
+    :ivar workflow_task_queue:
+    :vartype workflow_task_queue: str
+    :ivar workflow_type:
+    :vartype workflow_type: str
+    :ivar workflow_definition: The serverless workflow, as JSON. Only with a SERVERLESS_WORKFLOW or
+     SERVERLESS_WORKFLOW_V2 engine.
+    :vartype workflow_definition: dict[str, any]
+    :ivar metadata_structure_data_definition_code: The code of the form of the metadata of its
+     processes.
+    :vartype metadata_structure_data_definition_code: str
+    :ivar entity_structure_data_definition_code: The code of the form of the entity of its
+     processes.
+    :vartype entity_structure_data_definition_code: str
+    :ivar rbac_entries: Required.
+    :vartype rbac_entries: list[~kuflow.rest.models.ProcessDefinitionRbacEntry]
+    :ivar action_definitions: Required.
+    :vartype action_definitions: list[~kuflow.rest.models.ProcessDefinitionActionDefinition]
+    :ivar schedulers: Required.
+    :vartype schedulers: list[~kuflow.rest.models.ProcessDefinitionScheduler]
+    :ivar workflow_complete_roles: Required.
+    :vartype workflow_complete_roles: list[str]
+    :ivar structure_data_definition_entries: The forms of the definition and of its tasks.
+     Required.
+    :vartype structure_data_definition_entries:
+     list[~kuflow.rest.models.ProcessDefinitionStructureDataDefinitionEntry]
+    :ivar process_item_definitions: Its tasks and threads. Required.
+    :vartype process_item_definitions: list[~kuflow.rest.models.ProcessItemDefinition]
+    """
+
+    _validation = {
+        "id": {"required": True},
+        "code": {"required": True},
+        "name": {"required": True},
+        "tenant_id": {"required": True},
+        "state": {"required": True},
+        "version": {"required": True},
+        "revision": {"required": True},
+        "document_retention_days": {"minimum": 1},
+        "workflow_engine": {"required": True},
+        "rbac_entries": {"required": True},
+        "action_definitions": {"required": True},
+        "schedulers": {"required": True},
+        "workflow_complete_roles": {"required": True},
+        "structure_data_definition_entries": {"required": True},
+        "process_item_definitions": {"required": True},
+    }
+
+    _attribute_map = {
+        "created_by": {"key": "createdBy", "type": "str"},
+        "created_at": {"key": "createdAt", "type": "iso-8601"},
+        "last_modified_by": {"key": "lastModifiedBy", "type": "str"},
+        "last_modified_at": {"key": "lastModifiedAt", "type": "iso-8601"},
+        "id": {"key": "id", "type": "str"},
+        "code": {"key": "code", "type": "str"},
+        "name": {"key": "name", "type": "str"},
+        "description": {"key": "description", "type": "str"},
+        "tenant_id": {"key": "tenantId", "type": "str"},
+        "state": {"key": "state", "type": "str"},
+        "version": {"key": "version", "type": "ProcessDefinitionVersion"},
+        "revision": {"key": "revision", "type": "str"},
+        "encrypted": {"key": "encrypted", "type": "bool"},
+        "id_sequential_support": {"key": "idSequentialSupport", "type": "bool"},
+        "document_retention_days": {"key": "documentRetentionDays", "type": "int"},
+        "start_available_date": {"key": "startAvailableDate", "type": "iso-8601"},
+        "end_available_date": {"key": "endAvailableDate", "type": "iso-8601"},
+        "workflow_engine": {"key": "workflowEngine", "type": "str"},
+        "workflow_task_queue": {"key": "workflowTaskQueue", "type": "str"},
+        "workflow_type": {"key": "workflowType", "type": "str"},
+        "workflow_definition": {"key": "workflowDefinition", "type": "{object}"},
+        "metadata_structure_data_definition_code": {"key": "metadataStructureDataDefinitionCode", "type": "str"},
+        "entity_structure_data_definition_code": {"key": "entityStructureDataDefinitionCode", "type": "str"},
+        "rbac_entries": {"key": "rbacEntries", "type": "[ProcessDefinitionRbacEntry]"},
+        "action_definitions": {"key": "actionDefinitions", "type": "[ProcessDefinitionActionDefinition]"},
+        "schedulers": {"key": "schedulers", "type": "[ProcessDefinitionScheduler]"},
+        "workflow_complete_roles": {"key": "workflowCompleteRoles", "type": "[str]"},
+        "structure_data_definition_entries": {
+            "key": "structureDataDefinitionEntries",
+            "type": "[ProcessDefinitionStructureDataDefinitionEntry]",
+        },
+        "process_item_definitions": {"key": "processItemDefinitions", "type": "[ProcessItemDefinition]"},
+    }
+
+    def __init__(  # pylint: disable=too-many-locals
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        code: str,
+        name: str,
+        tenant_id: str,
+        state: Union[str, "_models.ProcessDefinitionState"],
+        version: "_models.ProcessDefinitionVersion",
+        revision: str,
+        workflow_engine: Union[str, "_models.ProcessDefinitionWorkflowEngine"],
+        rbac_entries: list["_models.ProcessDefinitionRbacEntry"],
+        action_definitions: list["_models.ProcessDefinitionActionDefinition"],
+        schedulers: list["_models.ProcessDefinitionScheduler"],
+        workflow_complete_roles: list[str],
+        structure_data_definition_entries: list["_models.ProcessDefinitionStructureDataDefinitionEntry"],
+        process_item_definitions: list["_models.ProcessItemDefinition"],
+        created_by: Optional[str] = None,
+        created_at: Optional[datetime.datetime] = None,
+        last_modified_by: Optional[str] = None,
+        last_modified_at: Optional[datetime.datetime] = None,
+        description: Optional[str] = None,
+        encrypted: Optional[bool] = None,
+        id_sequential_support: Optional[bool] = None,
+        document_retention_days: Optional[int] = None,
+        start_available_date: Optional[datetime.datetime] = None,
+        end_available_date: Optional[datetime.datetime] = None,
+        workflow_task_queue: Optional[str] = None,
+        workflow_type: Optional[str] = None,
+        workflow_definition: Optional[dict[str, Any]] = None,
+        metadata_structure_data_definition_code: Optional[str] = None,
+        entity_structure_data_definition_code: Optional[str] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword created_by: Who create this model.
+        :paramtype created_by: str
+        :keyword created_at: When this model was created.
+        :paramtype created_at: ~datetime.datetime
+        :keyword last_modified_by: Who was last update this model.
+        :paramtype last_modified_by: str
+        :keyword last_modified_at: When this model type was last updated.
+        :paramtype last_modified_at: ~datetime.datetime
+        :keyword id: Required.
+        :paramtype id: str
+        :keyword code: Required.
+        :paramtype code: str
+        :keyword name: Required.
+        :paramtype name: str
+        :keyword description:
+        :paramtype description: str
+        :keyword tenant_id: Required.
+        :paramtype tenant_id: str
+        :keyword state: State of a Process Definition: DRAFT if it was never published, PUBLISHED if
+         processes can be created from it, and UNPUBLISHED if no process can be created from it anymore.
+         Required. Known values are: "DRAFT", "PUBLISHED", and "UNPUBLISHED".
+        :paramtype state: str or ~kuflow.rest.models.ProcessDefinitionState
+        :keyword version: Required.
+        :paramtype version: ~kuflow.rest.models.ProcessDefinitionVersion
+        :keyword revision: A hash of the whole definition at this version. Any change in it gives
+         another one, including a change in its permissions or its schedulers. Required.
+        :paramtype revision: str
+        :keyword encrypted:
+        :paramtype encrypted: bool
+        :keyword id_sequential_support:
+        :paramtype id_sequential_support: bool
+        :keyword document_retention_days: The days the documents of its finished processes are kept,
+         counted from when a process is closed (no task left open and no action running). Then their
+         content is deleted: the processes, their values and their history stay, and each reference gets
+         ``deleted-at``. Absent, the documents are kept for ever.
+        :paramtype document_retention_days: int
+        :keyword start_available_date:
+        :paramtype start_available_date: ~datetime.datetime
+        :keyword end_available_date:
+        :paramtype end_available_date: ~datetime.datetime
+        :keyword workflow_engine: What runs the processes of a Process Definition. Required. Known
+         values are: "TEMPORAL", "WEBHOOK", "SERVERLESS_WORKFLOW", "SERVERLESS_WORKFLOW_V2", and "NONE".
+        :paramtype workflow_engine: str or ~kuflow.rest.models.ProcessDefinitionWorkflowEngine
+        :keyword workflow_task_queue:
+        :paramtype workflow_task_queue: str
+        :keyword workflow_type:
+        :paramtype workflow_type: str
+        :keyword workflow_definition: The serverless workflow, as JSON. Only with a SERVERLESS_WORKFLOW
+         or SERVERLESS_WORKFLOW_V2 engine.
+        :paramtype workflow_definition: dict[str, any]
+        :keyword metadata_structure_data_definition_code: The code of the form of the metadata of its
+         processes.
+        :paramtype metadata_structure_data_definition_code: str
+        :keyword entity_structure_data_definition_code: The code of the form of the entity of its
+         processes.
+        :paramtype entity_structure_data_definition_code: str
+        :keyword rbac_entries: Required.
+        :paramtype rbac_entries: list[~kuflow.rest.models.ProcessDefinitionRbacEntry]
+        :keyword action_definitions: Required.
+        :paramtype action_definitions: list[~kuflow.rest.models.ProcessDefinitionActionDefinition]
+        :keyword schedulers: Required.
+        :paramtype schedulers: list[~kuflow.rest.models.ProcessDefinitionScheduler]
+        :keyword workflow_complete_roles: Required.
+        :paramtype workflow_complete_roles: list[str]
+        :keyword structure_data_definition_entries: The forms of the definition and of its tasks.
+         Required.
+        :paramtype structure_data_definition_entries:
+         list[~kuflow.rest.models.ProcessDefinitionStructureDataDefinitionEntry]
+        :keyword process_item_definitions: Its tasks and threads. Required.
+        :paramtype process_item_definitions: list[~kuflow.rest.models.ProcessItemDefinition]
+        """
+        super().__init__(
+            created_by=created_by,
+            created_at=created_at,
+            last_modified_by=last_modified_by,
+            last_modified_at=last_modified_at,
+            **kwargs,
+        )
+        self.id = id
+        self.code = code
+        self.name = name
+        self.description = description
+        self.tenant_id = tenant_id
+        self.state = state
+        self.version = version
+        self.revision = revision
+        self.encrypted = encrypted
+        self.id_sequential_support = id_sequential_support
+        self.document_retention_days = document_retention_days
+        self.start_available_date = start_available_date
+        self.end_available_date = end_available_date
+        self.workflow_engine = workflow_engine
+        self.workflow_task_queue = workflow_task_queue
+        self.workflow_type = workflow_type
+        self.workflow_definition = workflow_definition
+        self.metadata_structure_data_definition_code = metadata_structure_data_definition_code
+        self.entity_structure_data_definition_code = entity_structure_data_definition_code
+        self.rbac_entries = rbac_entries
+        self.action_definitions = action_definitions
+        self.schedulers = schedulers
+        self.workflow_complete_roles = workflow_complete_roles
+        self.structure_data_definition_entries = structure_data_definition_entries
+        self.process_item_definitions = process_item_definitions
+
+
+class ProcessDefinitionActionDefinition(_serialization.Model):
+    """An action that the users of a process can run. The populated sub-field (\\ ``downloadable``\\ ,
+    ``startWorkflow``\\ , ``startRelatedProcess``\\ , ``createTask``\\ ,
+    ``createProcessItemThread``\\ , ``sendWorkflowSignal``\\ ) is dictated by ``type``. Actions of
+    type CREATE_PROCESS_ITEM_MESSAGE carry no additional details.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar id: Required.
+    :vartype id: str
+    :ivar type: Type of a Process action. Required. Known values are: "DOWNLOADABLE",
+     "START_RELATED_PROCESS", "START_WORKFLOW", "CREATE_TASK", "CREATE_PROCESS_ITEM_MESSAGE",
+     "CREATE_PROCESS_ITEM_THREAD", and "SEND_WORKFLOW_SIGNAL".
+    :vartype type: str or ~kuflow.rest.models.ProcessActionType
+    :ivar code: Required.
+    :vartype code: str
+    :ivar name: Required.
+    :vartype name: str
+    :ivar execute_at_startup:
+    :vartype execute_at_startup: bool
+    :ivar require_confirmation:
+    :vartype require_confirmation: bool
+    :ivar confirmation_description:
+    :vartype confirmation_description: str
+    :ivar availability_expression: A jq expression over the process that says when the action is
+     available.
+    :vartype availability_expression: str
+    :ivar icon:
+    :vartype icon: str
+    :ivar roles: The roles that can run it. Required.
+    :vartype roles: list[str]
+    :ivar downloadable: The workflow that an action of type DOWNLOADABLE or START_WORKFLOW starts.
+    :vartype downloadable: ~kuflow.rest.models.ProcessDefinitionActionDefinitionWorkflow
+    :ivar start_workflow: The workflow that an action of type DOWNLOADABLE or START_WORKFLOW
+     starts.
+    :vartype start_workflow: ~kuflow.rest.models.ProcessDefinitionActionDefinitionWorkflow
+    :ivar start_related_process:
+    :vartype start_related_process:
+     ~kuflow.rest.models.ProcessDefinitionActionDefinitionStartRelatedProcess
+    :ivar create_task: The task or thread that the action creates, by its code. When the version
+     does not have it, by its id: KuFlow does not offer the action in the processes of that version.
+     Actions belong to the process definition, and tasks and threads to each version. Empty when the
+     action does not say which task or thread it creates.
+    :vartype create_task: ~kuflow.rest.models.ProcessDefinitionActionDefinitionProcessItem
+    :ivar create_process_item_thread: The task or thread that the action creates, by its code. When
+     the version does not have it, by its id: KuFlow does not offer the action in the processes of
+     that version. Actions belong to the process definition, and tasks and threads to each version.
+     Empty when the action does not say which task or thread it creates.
+    :vartype create_process_item_thread:
+     ~kuflow.rest.models.ProcessDefinitionActionDefinitionProcessItem
+    :ivar send_workflow_signal:
+    :vartype send_workflow_signal:
+     ~kuflow.rest.models.ProcessDefinitionActionDefinitionSendWorkflowSignal
+    """
+
+    _validation = {
+        "id": {"required": True},
+        "type": {"required": True},
+        "code": {"required": True},
+        "name": {"required": True},
+        "roles": {"required": True},
+    }
+
+    _attribute_map = {
+        "id": {"key": "id", "type": "str"},
+        "type": {"key": "type", "type": "str"},
+        "code": {"key": "code", "type": "str"},
+        "name": {"key": "name", "type": "str"},
+        "execute_at_startup": {"key": "executeAtStartup", "type": "bool"},
+        "require_confirmation": {"key": "requireConfirmation", "type": "bool"},
+        "confirmation_description": {"key": "confirmationDescription", "type": "str"},
+        "availability_expression": {"key": "availabilityExpression", "type": "str"},
+        "icon": {"key": "icon", "type": "str"},
+        "roles": {"key": "roles", "type": "[str]"},
+        "downloadable": {"key": "downloadable", "type": "ProcessDefinitionActionDefinitionWorkflow"},
+        "start_workflow": {"key": "startWorkflow", "type": "ProcessDefinitionActionDefinitionWorkflow"},
+        "start_related_process": {
+            "key": "startRelatedProcess",
+            "type": "ProcessDefinitionActionDefinitionStartRelatedProcess",
+        },
+        "create_task": {"key": "createTask", "type": "ProcessDefinitionActionDefinitionProcessItem"},
+        "create_process_item_thread": {
+            "key": "createProcessItemThread",
+            "type": "ProcessDefinitionActionDefinitionProcessItem",
+        },
+        "send_workflow_signal": {
+            "key": "sendWorkflowSignal",
+            "type": "ProcessDefinitionActionDefinitionSendWorkflowSignal",
+        },
+    }
+
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        type: Union[str, "_models.ProcessActionType"],
+        code: str,
+        name: str,
+        roles: list[str],
+        execute_at_startup: Optional[bool] = None,
+        require_confirmation: Optional[bool] = None,
+        confirmation_description: Optional[str] = None,
+        availability_expression: Optional[str] = None,
+        icon: Optional[str] = None,
+        downloadable: Optional["_models.ProcessDefinitionActionDefinitionWorkflow"] = None,
+        start_workflow: Optional["_models.ProcessDefinitionActionDefinitionWorkflow"] = None,
+        start_related_process: Optional["_models.ProcessDefinitionActionDefinitionStartRelatedProcess"] = None,
+        create_task: Optional["_models.ProcessDefinitionActionDefinitionProcessItem"] = None,
+        create_process_item_thread: Optional["_models.ProcessDefinitionActionDefinitionProcessItem"] = None,
+        send_workflow_signal: Optional["_models.ProcessDefinitionActionDefinitionSendWorkflowSignal"] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword id: Required.
+        :paramtype id: str
+        :keyword type: Type of a Process action. Required. Known values are: "DOWNLOADABLE",
+         "START_RELATED_PROCESS", "START_WORKFLOW", "CREATE_TASK", "CREATE_PROCESS_ITEM_MESSAGE",
+         "CREATE_PROCESS_ITEM_THREAD", and "SEND_WORKFLOW_SIGNAL".
+        :paramtype type: str or ~kuflow.rest.models.ProcessActionType
+        :keyword code: Required.
+        :paramtype code: str
+        :keyword name: Required.
+        :paramtype name: str
+        :keyword execute_at_startup:
+        :paramtype execute_at_startup: bool
+        :keyword require_confirmation:
+        :paramtype require_confirmation: bool
+        :keyword confirmation_description:
+        :paramtype confirmation_description: str
+        :keyword availability_expression: A jq expression over the process that says when the action is
+         available.
+        :paramtype availability_expression: str
+        :keyword icon:
+        :paramtype icon: str
+        :keyword roles: The roles that can run it. Required.
+        :paramtype roles: list[str]
+        :keyword downloadable: The workflow that an action of type DOWNLOADABLE or START_WORKFLOW
+         starts.
+        :paramtype downloadable: ~kuflow.rest.models.ProcessDefinitionActionDefinitionWorkflow
+        :keyword start_workflow: The workflow that an action of type DOWNLOADABLE or START_WORKFLOW
+         starts.
+        :paramtype start_workflow: ~kuflow.rest.models.ProcessDefinitionActionDefinitionWorkflow
+        :keyword start_related_process:
+        :paramtype start_related_process:
+         ~kuflow.rest.models.ProcessDefinitionActionDefinitionStartRelatedProcess
+        :keyword create_task: The task or thread that the action creates, by its code. When the version
+         does not have it, by its id: KuFlow does not offer the action in the processes of that version.
+         Actions belong to the process definition, and tasks and threads to each version. Empty when the
+         action does not say which task or thread it creates.
+        :paramtype create_task: ~kuflow.rest.models.ProcessDefinitionActionDefinitionProcessItem
+        :keyword create_process_item_thread: The task or thread that the action creates, by its code.
+         When the version does not have it, by its id: KuFlow does not offer the action in the processes
+         of that version. Actions belong to the process definition, and tasks and threads to each
+         version. Empty when the action does not say which task or thread it creates.
+        :paramtype create_process_item_thread:
+         ~kuflow.rest.models.ProcessDefinitionActionDefinitionProcessItem
+        :keyword send_workflow_signal:
+        :paramtype send_workflow_signal:
+         ~kuflow.rest.models.ProcessDefinitionActionDefinitionSendWorkflowSignal
+        """
+        super().__init__(**kwargs)
+        self.id = id
+        self.type = type
+        self.code = code
+        self.name = name
+        self.execute_at_startup = execute_at_startup
+        self.require_confirmation = require_confirmation
+        self.confirmation_description = confirmation_description
+        self.availability_expression = availability_expression
+        self.icon = icon
+        self.roles = roles
+        self.downloadable = downloadable
+        self.start_workflow = start_workflow
+        self.start_related_process = start_related_process
+        self.create_task = create_task
+        self.create_process_item_thread = create_process_item_thread
+        self.send_workflow_signal = send_workflow_signal
+
+
+class ProcessDefinitionActionDefinitionProcessItem(_serialization.Model):  # pylint: disable=name-too-long
+    """The task or thread that the action creates, by its code. When the version does not have it, by
+    its id: KuFlow does not offer the action in the processes of that version. Actions belong to
+    the process definition, and tasks and threads to each version. Empty when the action does not
+    say which task or thread it creates.
+
+    :ivar process_item_definition_code: The code of the task or thread that the action creates,
+     when the version has it.
+    :vartype process_item_definition_code: str
+    :ivar process_item_definition_id: The id of the task or thread that the action creates, when
+     the version does not have it.
+    :vartype process_item_definition_id: str
+    """
+
+    _attribute_map = {
+        "process_item_definition_code": {"key": "processItemDefinitionCode", "type": "str"},
+        "process_item_definition_id": {"key": "processItemDefinitionId", "type": "str"},
+    }
+
+    def __init__(
+        self,
+        *,
+        process_item_definition_code: Optional[str] = None,
+        process_item_definition_id: Optional[str] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword process_item_definition_code: The code of the task or thread that the action creates,
+         when the version has it.
+        :paramtype process_item_definition_code: str
+        :keyword process_item_definition_id: The id of the task or thread that the action creates, when
+         the version does not have it.
+        :paramtype process_item_definition_id: str
+        """
+        super().__init__(**kwargs)
+        self.process_item_definition_code = process_item_definition_code
+        self.process_item_definition_id = process_item_definition_id
+
+
+class ProcessDefinitionActionDefinitionSendWorkflowSignal(_serialization.Model):  # pylint: disable=name-too-long
+    """ProcessDefinitionActionDefinitionSendWorkflowSignal.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar signal_name: Required.
+    :vartype signal_name: str
+    :ivar input_definition: A form, with its parts as JSON.
+    :vartype input_definition: ~kuflow.rest.models.ProcessDefinitionJsonDefinition
+    """
+
+    _validation = {
+        "signal_name": {"required": True},
+    }
+
+    _attribute_map = {
+        "signal_name": {"key": "signalName", "type": "str"},
+        "input_definition": {"key": "inputDefinition", "type": "ProcessDefinitionJsonDefinition"},
+    }
+
+    def __init__(
+        self,
+        *,
+        signal_name: str,
+        input_definition: Optional["_models.ProcessDefinitionJsonDefinition"] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword signal_name: Required.
+        :paramtype signal_name: str
+        :keyword input_definition: A form, with its parts as JSON.
+        :paramtype input_definition: ~kuflow.rest.models.ProcessDefinitionJsonDefinition
+        """
+        super().__init__(**kwargs)
+        self.signal_name = signal_name
+        self.input_definition = input_definition
+
+
+class ProcessDefinitionActionDefinitionStartRelatedProcess(_serialization.Model):  # pylint: disable=name-too-long
+    """ProcessDefinitionActionDefinitionStartRelatedProcess.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar process_definition_id: The Process Definition of the process that the action starts.
+     Required.
+    :vartype process_definition_id: str
+    :ivar process_definition_code: Its code, while it exists.
+    :vartype process_definition_code: str
+    """
+
+    _validation = {
+        "process_definition_id": {"required": True},
+    }
+
+    _attribute_map = {
+        "process_definition_id": {"key": "processDefinitionId", "type": "str"},
+        "process_definition_code": {"key": "processDefinitionCode", "type": "str"},
+    }
+
+    def __init__(
+        self, *, process_definition_id: str, process_definition_code: Optional[str] = None, **kwargs: Any
+    ) -> None:
+        """
+        :keyword process_definition_id: The Process Definition of the process that the action starts.
+         Required.
+        :paramtype process_definition_id: str
+        :keyword process_definition_code: Its code, while it exists.
+        :paramtype process_definition_code: str
+        """
+        super().__init__(**kwargs)
+        self.process_definition_id = process_definition_id
+        self.process_definition_code = process_definition_code
+
+
+class ProcessDefinitionActionDefinitionWorkflow(_serialization.Model):  # pylint: disable=name-too-long
+    """The workflow that an action of type DOWNLOADABLE or START_WORKFLOW starts.
+
+    :ivar task_queue:
+    :vartype task_queue: str
+    :ivar workflow_type:
+    :vartype workflow_type: str
+    """
+
+    _attribute_map = {
+        "task_queue": {"key": "taskQueue", "type": "str"},
+        "workflow_type": {"key": "workflowType", "type": "str"},
+    }
+
+    def __init__(self, *, task_queue: Optional[str] = None, workflow_type: Optional[str] = None, **kwargs: Any) -> None:
+        """
+        :keyword task_queue:
+        :paramtype task_queue: str
+        :keyword workflow_type:
+        :paramtype workflow_type: str
+        """
+        super().__init__(**kwargs)
+        self.task_queue = task_queue
+        self.workflow_type = workflow_type
+
+
+class ProcessDefinitionJsonDefinition(_serialization.Model):
+    """A form, with its parts as JSON.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar type: Required. Known values are: "FORMIO" and "JSON_FORMS".
+    :vartype type: str or ~kuflow.rest.models.ProcessDefinitionFormType
+    :ivar schema: Dictionary of :code:`<any>`. Required.
+    :vartype schema: dict[str, any]
+    :ivar ui_schema: Dictionary of :code:`<any>`.
+    :vartype ui_schema: dict[str, any]
+    :ivar sample_data: Dictionary of :code:`<any>`.
+    :vartype sample_data: dict[str, any]
+    :ivar i18_n: Dictionary of :code:`<any>`.
+    :vartype i18_n: dict[str, any]
+    :ivar template: A Handlebars template.
+    :vartype template: str
+    """
+
+    _validation = {
+        "type": {"required": True},
+        "schema": {"required": True},
+    }
+
+    _attribute_map = {
+        "type": {"key": "type", "type": "str"},
+        "schema": {"key": "schema", "type": "{object}"},
+        "ui_schema": {"key": "uiSchema", "type": "{object}"},
+        "sample_data": {"key": "sampleData", "type": "{object}"},
+        "i18_n": {"key": "i18n", "type": "{object}"},
+        "template": {"key": "template", "type": "str"},
+    }
+
+    def __init__(
+        self,
+        *,
+        type: Union[str, "_models.ProcessDefinitionFormType"],
+        schema: dict[str, Any],
+        ui_schema: Optional[dict[str, Any]] = None,
+        sample_data: Optional[dict[str, Any]] = None,
+        i18_n: Optional[dict[str, Any]] = None,
+        template: Optional[str] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword type: Required. Known values are: "FORMIO" and "JSON_FORMS".
+        :paramtype type: str or ~kuflow.rest.models.ProcessDefinitionFormType
+        :keyword schema: Dictionary of :code:`<any>`. Required.
+        :paramtype schema: dict[str, any]
+        :keyword ui_schema: Dictionary of :code:`<any>`.
+        :paramtype ui_schema: dict[str, any]
+        :keyword sample_data: Dictionary of :code:`<any>`.
+        :paramtype sample_data: dict[str, any]
+        :keyword i18_n: Dictionary of :code:`<any>`.
+        :paramtype i18_n: dict[str, any]
+        :keyword template: A Handlebars template.
+        :paramtype template: str
+        """
+        super().__init__(**kwargs)
+        self.type = type
+        self.schema = schema
+        self.ui_schema = ui_schema
+        self.sample_data = sample_data
+        self.i18_n = i18_n
+        self.template = template
+
+
+class ProcessDefinitionPage(Page):
+    """ProcessDefinitionPage.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar metadata: Required.
+    :vartype metadata: ~kuflow.rest.models.PageMetadata
+    :ivar content: Required.
+    :vartype content: list[~kuflow.rest.models.ProcessDefinitionPageItem]
+    """
+
+    _validation = {
+        "metadata": {"required": True},
+        "content": {"required": True},
+    }
+
+    _attribute_map = {
+        "metadata": {"key": "metadata", "type": "PageMetadata"},
+        "content": {"key": "content", "type": "[ProcessDefinitionPageItem]"},
+    }
+
+    def __init__(
+        self, *, metadata: "_models.PageMetadata", content: list["_models.ProcessDefinitionPageItem"], **kwargs: Any
+    ) -> None:
+        """
+        :keyword metadata: Required.
+        :paramtype metadata: ~kuflow.rest.models.PageMetadata
+        :keyword content: Required.
+        :paramtype content: list[~kuflow.rest.models.ProcessDefinitionPageItem]
+        """
+        super().__init__(metadata=metadata, **kwargs)
+        self.content = content
+
+
+class ProcessDefinitionPageItem(_serialization.Model):
+    """ProcessDefinitionPageItem.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar id: Required.
+    :vartype id: str
+    :ivar code: Required.
+    :vartype code: str
+    :ivar name: Required.
+    :vartype name: str
+    :ivar tenant_id: Required.
+    :vartype tenant_id: str
+    :ivar state: State of a Process Definition: DRAFT if it was never published, PUBLISHED if
+     processes can be created from it, and UNPUBLISHED if no process can be created from it anymore.
+     Required. Known values are: "DRAFT", "PUBLISHED", and "UNPUBLISHED".
+    :vartype state: str or ~kuflow.rest.models.ProcessDefinitionState
+    :ivar version: Required.
+    :vartype version: ~kuflow.rest.models.ProcessDefinitionVersion
+    """
+
+    _validation = {
+        "id": {"required": True},
+        "code": {"required": True},
+        "name": {"required": True},
+        "tenant_id": {"required": True},
+        "state": {"required": True},
+        "version": {"required": True},
+    }
+
+    _attribute_map = {
+        "id": {"key": "id", "type": "str"},
+        "code": {"key": "code", "type": "str"},
+        "name": {"key": "name", "type": "str"},
+        "tenant_id": {"key": "tenantId", "type": "str"},
+        "state": {"key": "state", "type": "str"},
+        "version": {"key": "version", "type": "ProcessDefinitionVersion"},
+    }
+
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        code: str,
+        name: str,
+        tenant_id: str,
+        state: Union[str, "_models.ProcessDefinitionState"],
+        version: "_models.ProcessDefinitionVersion",
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword id: Required.
+        :paramtype id: str
+        :keyword code: Required.
+        :paramtype code: str
+        :keyword name: Required.
+        :paramtype name: str
+        :keyword tenant_id: Required.
+        :paramtype tenant_id: str
+        :keyword state: State of a Process Definition: DRAFT if it was never published, PUBLISHED if
+         processes can be created from it, and UNPUBLISHED if no process can be created from it anymore.
+         Required. Known values are: "DRAFT", "PUBLISHED", and "UNPUBLISHED".
+        :paramtype state: str or ~kuflow.rest.models.ProcessDefinitionState
+        :keyword version: Required.
+        :paramtype version: ~kuflow.rest.models.ProcessDefinitionVersion
+        """
+        super().__init__(**kwargs)
+        self.id = id
+        self.code = code
+        self.name = name
+        self.tenant_id = tenant_id
+        self.state = state
+        self.version = version
+
+
+class ProcessDefinitionRbacEntry(_serialization.Model):
+    """The assignment of a role of a Process Definition, or of one of its tasks or threads, to a
+    principal. A role with no principal comes once, without principalType.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar role: The code of the role, or of the role that a custom role belongs to. Required.
+    :vartype role: str
+    :ivar role_name:
+    :vartype role_name: str
+    :ivar role_archived:
+    :vartype role_archived: bool
+    :ivar principal_type: Known values are: "TENANT_USER", "GROUP", "API_KEY", "PROCESS_INITIATOR",
+     and "EXPRESSION".
+    :vartype principal_type: str or ~kuflow.rest.models.ProcessDefinitionRbacPrincipalType
+    :ivar principal_id: The id of the principal, also when it no longer exists.
+    :vartype principal_id: str
+    :ivar group_code: With a GROUP principal that exists.
+    :vartype group_code: str
+    :ivar api_key_code: With an API_KEY principal that exists.
+    :vartype api_key_code: str
+    :ivar tenant_user_email: With a TENANT_USER principal that exists.
+    :vartype tenant_user_email: str
+    :ivar expression: With an EXPRESSION principal.
+    :vartype expression: str
+    """
+
+    _validation = {
+        "role": {"required": True},
+    }
+
+    _attribute_map = {
+        "role": {"key": "role", "type": "str"},
+        "role_name": {"key": "roleName", "type": "str"},
+        "role_archived": {"key": "roleArchived", "type": "bool"},
+        "principal_type": {"key": "principalType", "type": "str"},
+        "principal_id": {"key": "principalId", "type": "str"},
+        "group_code": {"key": "groupCode", "type": "str"},
+        "api_key_code": {"key": "apiKeyCode", "type": "str"},
+        "tenant_user_email": {"key": "tenantUserEmail", "type": "str"},
+        "expression": {"key": "expression", "type": "str"},
+    }
+
+    def __init__(
+        self,
+        *,
+        role: str,
+        role_name: Optional[str] = None,
+        role_archived: Optional[bool] = None,
+        principal_type: Optional[Union[str, "_models.ProcessDefinitionRbacPrincipalType"]] = None,
+        principal_id: Optional[str] = None,
+        group_code: Optional[str] = None,
+        api_key_code: Optional[str] = None,
+        tenant_user_email: Optional[str] = None,
+        expression: Optional[str] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword role: The code of the role, or of the role that a custom role belongs to. Required.
+        :paramtype role: str
+        :keyword role_name:
+        :paramtype role_name: str
+        :keyword role_archived:
+        :paramtype role_archived: bool
+        :keyword principal_type: Known values are: "TENANT_USER", "GROUP", "API_KEY",
+         "PROCESS_INITIATOR", and "EXPRESSION".
+        :paramtype principal_type: str or ~kuflow.rest.models.ProcessDefinitionRbacPrincipalType
+        :keyword principal_id: The id of the principal, also when it no longer exists.
+        :paramtype principal_id: str
+        :keyword group_code: With a GROUP principal that exists.
+        :paramtype group_code: str
+        :keyword api_key_code: With an API_KEY principal that exists.
+        :paramtype api_key_code: str
+        :keyword tenant_user_email: With a TENANT_USER principal that exists.
+        :paramtype tenant_user_email: str
+        :keyword expression: With an EXPRESSION principal.
+        :paramtype expression: str
+        """
+        super().__init__(**kwargs)
+        self.role = role
+        self.role_name = role_name
+        self.role_archived = role_archived
+        self.principal_type = principal_type
+        self.principal_id = principal_id
+        self.group_code = group_code
+        self.api_key_code = api_key_code
+        self.tenant_user_email = tenant_user_email
+        self.expression = expression
+
+
 class ProcessDefinitionRef(_serialization.Model):
     """ProcessDefinitionRef.
 
@@ -3334,6 +4189,217 @@ class ProcessDefinitionRef(_serialization.Model):
         self.id = id
         self.version = version
         self.code = code
+
+
+class ProcessDefinitionScheduler(_serialization.Model):
+    """A schedule that starts processes of the Process Definition.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar id: Required.
+    :vartype id: str
+    :ivar active: Required.
+    :vartype active: bool
+    :ivar frequency:
+    :vartype frequency: ~kuflow.rest.models.ProcessDefinitionSchedulerFrequency
+    :ivar policy:
+    :vartype policy: ~kuflow.rest.models.ProcessDefinitionSchedulerPolicy
+    :ivar metadata: The metadata of the processes that it starts.
+    :vartype metadata: dict[str, any]
+    """
+
+    _validation = {
+        "id": {"required": True},
+        "active": {"required": True},
+    }
+
+    _attribute_map = {
+        "id": {"key": "id", "type": "str"},
+        "active": {"key": "active", "type": "bool"},
+        "frequency": {"key": "frequency", "type": "ProcessDefinitionSchedulerFrequency"},
+        "policy": {"key": "policy", "type": "ProcessDefinitionSchedulerPolicy"},
+        "metadata": {"key": "metadata", "type": "{object}"},
+    }
+
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        active: bool,
+        frequency: Optional["_models.ProcessDefinitionSchedulerFrequency"] = None,
+        policy: Optional["_models.ProcessDefinitionSchedulerPolicy"] = None,
+        metadata: Optional[dict[str, Any]] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword id: Required.
+        :paramtype id: str
+        :keyword active: Required.
+        :paramtype active: bool
+        :keyword frequency:
+        :paramtype frequency: ~kuflow.rest.models.ProcessDefinitionSchedulerFrequency
+        :keyword policy:
+        :paramtype policy: ~kuflow.rest.models.ProcessDefinitionSchedulerPolicy
+        :keyword metadata: The metadata of the processes that it starts.
+        :paramtype metadata: dict[str, any]
+        """
+        super().__init__(**kwargs)
+        self.id = id
+        self.active = active
+        self.frequency = frequency
+        self.policy = policy
+        self.metadata = metadata
+
+
+class ProcessDefinitionSchedulerFrequency(_serialization.Model):
+    """ProcessDefinitionSchedulerFrequency.
+
+    :ivar cron_expression:
+    :vartype cron_expression: str
+    :ivar time_zone:
+    :vartype time_zone: str
+    """
+
+    _attribute_map = {
+        "cron_expression": {"key": "cronExpression", "type": "str"},
+        "time_zone": {"key": "timeZone", "type": "str"},
+    }
+
+    def __init__(
+        self, *, cron_expression: Optional[str] = None, time_zone: Optional[str] = None, **kwargs: Any
+    ) -> None:
+        """
+        :keyword cron_expression:
+        :paramtype cron_expression: str
+        :keyword time_zone:
+        :paramtype time_zone: str
+        """
+        super().__init__(**kwargs)
+        self.cron_expression = cron_expression
+        self.time_zone = time_zone
+
+
+class ProcessDefinitionSchedulerPolicy(_serialization.Model):
+    """ProcessDefinitionSchedulerPolicy.
+
+    :ivar overlap_policy: Known values are: "SKIP" and "ALLOW_ALL".
+    :vartype overlap_policy: str or ~kuflow.rest.models.ProcessDefinitionSchedulerOverlapPolicy
+    """
+
+    _attribute_map = {
+        "overlap_policy": {"key": "overlapPolicy", "type": "str"},
+    }
+
+    def __init__(
+        self,
+        *,
+        overlap_policy: Optional[Union[str, "_models.ProcessDefinitionSchedulerOverlapPolicy"]] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword overlap_policy: Known values are: "SKIP" and "ALLOW_ALL".
+        :paramtype overlap_policy: str or ~kuflow.rest.models.ProcessDefinitionSchedulerOverlapPolicy
+        """
+        super().__init__(**kwargs)
+        self.overlap_policy = overlap_policy
+
+
+class ProcessDefinitionStructureDataDefinitionEntry(_serialization.Model):  # pylint: disable=name-too-long
+    """A form of the Process Definition.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar id: Required.
+    :vartype id: str
+    :ivar code: Required.
+    :vartype code: str
+    :ivar name: Required.
+    :vartype name: str
+    :ivar json_definition: A form, with its parts as JSON. Required.
+    :vartype json_definition: ~kuflow.rest.models.ProcessDefinitionJsonDefinition
+    """
+
+    _validation = {
+        "id": {"required": True},
+        "code": {"required": True},
+        "name": {"required": True},
+        "json_definition": {"required": True},
+    }
+
+    _attribute_map = {
+        "id": {"key": "id", "type": "str"},
+        "code": {"key": "code", "type": "str"},
+        "name": {"key": "name", "type": "str"},
+        "json_definition": {"key": "jsonDefinition", "type": "ProcessDefinitionJsonDefinition"},
+    }
+
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        code: str,
+        name: str,
+        json_definition: "_models.ProcessDefinitionJsonDefinition",
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword id: Required.
+        :paramtype id: str
+        :keyword code: Required.
+        :paramtype code: str
+        :keyword name: Required.
+        :paramtype name: str
+        :keyword json_definition: A form, with its parts as JSON. Required.
+        :paramtype json_definition: ~kuflow.rest.models.ProcessDefinitionJsonDefinition
+        """
+        super().__init__(**kwargs)
+        self.id = id
+        self.code = code
+        self.name = name
+        self.json_definition = json_definition
+
+
+class ProcessDefinitionVersion(_serialization.Model):
+    """ProcessDefinitionVersion.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar id: Required.
+    :vartype id: str
+    :ivar state: State of a version of a Process Definition: DRAFT while it is being edited,
+     CURRENT for the one that new processes use, and SUPERSEDED once a later one was published.
+     Required. Known values are: "DRAFT", "CURRENT", and "SUPERSEDED".
+    :vartype state: str or ~kuflow.rest.models.ProcessDefinitionVersionState
+    """
+
+    _validation = {
+        "id": {"required": True},
+        "state": {"required": True},
+    }
+
+    _attribute_map = {
+        "id": {"key": "id", "type": "str"},
+        "state": {"key": "state", "type": "str"},
+    }
+
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        state: Union[str, "_models.ProcessDefinitionVersionState"],
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword id: Required.
+        :paramtype id: str
+        :keyword state: State of a version of a Process Definition: DRAFT while it is being edited,
+         CURRENT for the one that new processes use, and SUPERSEDED once a later one was published.
+         Required. Known values are: "DRAFT", "CURRENT", and "SUPERSEDED".
+        :paramtype state: str or ~kuflow.rest.models.ProcessDefinitionVersionState
+        """
+        super().__init__(**kwargs)
+        self.id = id
+        self.state = state
 
 
 class ProcessEntityUpdateParams(_serialization.Model):
@@ -3742,6 +4808,138 @@ class ProcessItemCreateParams(_serialization.Model):
         self.message = message
 
 
+class ProcessItemDefinition(_serialization.Model):
+    """A task or a thread of a Process Definition.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar id: Required.
+    :vartype id: str
+    :ivar code: Required.
+    :vartype code: str
+    :ivar name: Required.
+    :vartype name: str
+    :ivar type: Required. Known values are: "TASK" and "THREAD".
+    :vartype type: str or ~kuflow.rest.models.ProcessItemDefinitionType
+    :ivar description: Of 1 to 4000 characters. Every task or thread has one, so a new one needs
+     it.
+    :vartype description: str
+    :ivar notifications: Which notifications of a task are sent.
+    :vartype notifications: ~kuflow.rest.models.ProcessItemDefinitionNotifications
+    :ivar rbac_entries: Required.
+    :vartype rbac_entries: list[~kuflow.rest.models.ProcessDefinitionRbacEntry]
+    :ivar task: What only a task has.
+    :vartype task: ~kuflow.rest.models.ProcessItemDefinitionTask
+    """
+
+    _validation = {
+        "id": {"required": True},
+        "code": {"required": True},
+        "name": {"required": True},
+        "type": {"required": True},
+        "rbac_entries": {"required": True},
+    }
+
+    _attribute_map = {
+        "id": {"key": "id", "type": "str"},
+        "code": {"key": "code", "type": "str"},
+        "name": {"key": "name", "type": "str"},
+        "type": {"key": "type", "type": "str"},
+        "description": {"key": "description", "type": "str"},
+        "notifications": {"key": "notifications", "type": "ProcessItemDefinitionNotifications"},
+        "rbac_entries": {"key": "rbacEntries", "type": "[ProcessDefinitionRbacEntry]"},
+        "task": {"key": "task", "type": "ProcessItemDefinitionTask"},
+    }
+
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        code: str,
+        name: str,
+        type: Union[str, "_models.ProcessItemDefinitionType"],
+        rbac_entries: list["_models.ProcessDefinitionRbacEntry"],
+        description: Optional[str] = None,
+        notifications: Optional["_models.ProcessItemDefinitionNotifications"] = None,
+        task: Optional["_models.ProcessItemDefinitionTask"] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword id: Required.
+        :paramtype id: str
+        :keyword code: Required.
+        :paramtype code: str
+        :keyword name: Required.
+        :paramtype name: str
+        :keyword type: Required. Known values are: "TASK" and "THREAD".
+        :paramtype type: str or ~kuflow.rest.models.ProcessItemDefinitionType
+        :keyword description: Of 1 to 4000 characters. Every task or thread has one, so a new one needs
+         it.
+        :paramtype description: str
+        :keyword notifications: Which notifications of a task are sent.
+        :paramtype notifications: ~kuflow.rest.models.ProcessItemDefinitionNotifications
+        :keyword rbac_entries: Required.
+        :paramtype rbac_entries: list[~kuflow.rest.models.ProcessDefinitionRbacEntry]
+        :keyword task: What only a task has.
+        :paramtype task: ~kuflow.rest.models.ProcessItemDefinitionTask
+        """
+        super().__init__(**kwargs)
+        self.id = id
+        self.code = code
+        self.name = name
+        self.type = type
+        self.description = description
+        self.notifications = notifications
+        self.rbac_entries = rbac_entries
+        self.task = task
+
+
+class ProcessItemDefinitionNotifications(_serialization.Model):
+    """Which notifications of a task are sent.
+
+    :ivar process_item_task_created_candidates:
+    :vartype process_item_task_created_candidates: bool
+    :ivar process_item_task_assigned_owner:
+    :vartype process_item_task_assigned_owner: bool
+    :ivar process_item_task_pending_reminder_listed:
+    :vartype process_item_task_pending_reminder_listed: bool
+    :ivar process_item_task_pending_reminder:
+    :vartype process_item_task_pending_reminder: bool
+    """
+
+    _attribute_map = {
+        "process_item_task_created_candidates": {"key": "processItemTaskCreatedCandidates", "type": "bool"},
+        "process_item_task_assigned_owner": {"key": "processItemTaskAssignedOwner", "type": "bool"},
+        "process_item_task_pending_reminder_listed": {"key": "processItemTaskPendingReminderListed", "type": "bool"},
+        "process_item_task_pending_reminder": {"key": "processItemTaskPendingReminder", "type": "bool"},
+    }
+
+    def __init__(
+        self,
+        *,
+        process_item_task_created_candidates: Optional[bool] = None,
+        process_item_task_assigned_owner: Optional[bool] = None,
+        process_item_task_pending_reminder_listed: Optional[bool] = None,
+        process_item_task_pending_reminder: Optional[bool] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword process_item_task_created_candidates:
+        :paramtype process_item_task_created_candidates: bool
+        :keyword process_item_task_assigned_owner:
+        :paramtype process_item_task_assigned_owner: bool
+        :keyword process_item_task_pending_reminder_listed:
+        :paramtype process_item_task_pending_reminder_listed: bool
+        :keyword process_item_task_pending_reminder:
+        :paramtype process_item_task_pending_reminder: bool
+        """
+        super().__init__(**kwargs)
+        self.process_item_task_created_candidates = process_item_task_created_candidates
+        self.process_item_task_assigned_owner = process_item_task_assigned_owner
+        self.process_item_task_pending_reminder_listed = process_item_task_pending_reminder_listed
+        self.process_item_task_pending_reminder = process_item_task_pending_reminder
+
+
 class ProcessItemDefinitionRef(_serialization.Model):
     """ProcessItemDefinitionRef.
 
@@ -3787,6 +4985,147 @@ class ProcessItemDefinitionRef(_serialization.Model):
         self.id = id
         self.version = version
         self.code = code
+
+
+class ProcessItemDefinitionTask(_serialization.Model):
+    """What only a task has.
+
+    :ivar structure_data_definition_code: The code of the form of the task.
+    :vartype structure_data_definition_code: str
+    :ivar context_definition_code: The code of the form of the context of the task.
+    :vartype context_definition_code: str
+    :ivar robot: The robot that runs the task.
+    :vartype robot: ~kuflow.rest.models.ProcessItemDefinitionTaskRobot
+    :ivar ai_assistance:
+    :vartype ai_assistance: ~kuflow.rest.models.ProcessItemDefinitionTaskAiAssistance
+    """
+
+    _attribute_map = {
+        "structure_data_definition_code": {"key": "structureDataDefinitionCode", "type": "str"},
+        "context_definition_code": {"key": "contextDefinitionCode", "type": "str"},
+        "robot": {"key": "robot", "type": "ProcessItemDefinitionTaskRobot"},
+        "ai_assistance": {"key": "aiAssistance", "type": "ProcessItemDefinitionTaskAiAssistance"},
+    }
+
+    def __init__(
+        self,
+        *,
+        structure_data_definition_code: Optional[str] = None,
+        context_definition_code: Optional[str] = None,
+        robot: Optional["_models.ProcessItemDefinitionTaskRobot"] = None,
+        ai_assistance: Optional["_models.ProcessItemDefinitionTaskAiAssistance"] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword structure_data_definition_code: The code of the form of the task.
+        :paramtype structure_data_definition_code: str
+        :keyword context_definition_code: The code of the form of the context of the task.
+        :paramtype context_definition_code: str
+        :keyword robot: The robot that runs the task.
+        :paramtype robot: ~kuflow.rest.models.ProcessItemDefinitionTaskRobot
+        :keyword ai_assistance:
+        :paramtype ai_assistance: ~kuflow.rest.models.ProcessItemDefinitionTaskAiAssistance
+        """
+        super().__init__(**kwargs)
+        self.structure_data_definition_code = structure_data_definition_code
+        self.context_definition_code = context_definition_code
+        self.robot = robot
+        self.ai_assistance = ai_assistance
+
+
+class ProcessItemDefinitionTaskAiAssistance(_serialization.Model):
+    """ProcessItemDefinitionTaskAiAssistance.
+
+    :ivar enabled:
+    :vartype enabled: bool
+    :ivar prompt:
+    :vartype prompt: str
+    """
+
+    _attribute_map = {
+        "enabled": {"key": "enabled", "type": "bool"},
+        "prompt": {"key": "prompt", "type": "str"},
+    }
+
+    def __init__(self, *, enabled: Optional[bool] = None, prompt: Optional[str] = None, **kwargs: Any) -> None:
+        """
+        :keyword enabled:
+        :paramtype enabled: bool
+        :keyword prompt:
+        :paramtype prompt: str
+        """
+        super().__init__(**kwargs)
+        self.enabled = enabled
+        self.prompt = prompt
+
+
+class ProcessItemDefinitionTaskRobot(_serialization.Model):
+    """The robot that runs the task.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar id: Required.
+    :vartype id: str
+    :ivar code: Required.
+    :vartype code: str
+    :ivar name: The one of the robot with the ``id``. An update can leave it out, but not give
+     another one.
+    :vartype name: str
+    :ivar operation:
+    :vartype operation: str
+    :ivar can_start_when_task_is_claimed:
+    :vartype can_start_when_task_is_claimed: bool
+    :ivar can_complete_task:
+    :vartype can_complete_task: bool
+    """
+
+    _validation = {
+        "id": {"required": True},
+        "code": {"required": True},
+    }
+
+    _attribute_map = {
+        "id": {"key": "id", "type": "str"},
+        "code": {"key": "code", "type": "str"},
+        "name": {"key": "name", "type": "str"},
+        "operation": {"key": "operation", "type": "str"},
+        "can_start_when_task_is_claimed": {"key": "canStartWhenTaskIsClaimed", "type": "bool"},
+        "can_complete_task": {"key": "canCompleteTask", "type": "bool"},
+    }
+
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        code: str,
+        name: Optional[str] = None,
+        operation: Optional[str] = None,
+        can_start_when_task_is_claimed: Optional[bool] = None,
+        can_complete_task: Optional[bool] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword id: Required.
+        :paramtype id: str
+        :keyword code: Required.
+        :paramtype code: str
+        :keyword name: The one of the robot with the ``id``. An update can leave it out, but not give
+         another one.
+        :paramtype name: str
+        :keyword operation:
+        :paramtype operation: str
+        :keyword can_start_when_task_is_claimed:
+        :paramtype can_start_when_task_is_claimed: bool
+        :keyword can_complete_task:
+        :paramtype can_complete_task: bool
+        """
+        super().__init__(**kwargs)
+        self.id = id
+        self.code = code
+        self.name = name
+        self.operation = operation
+        self.can_start_when_task_is_claimed = can_start_when_task_is_claimed
+        self.can_complete_task = can_complete_task
 
 
 class ProcessItemMessage(_serialization.Model):

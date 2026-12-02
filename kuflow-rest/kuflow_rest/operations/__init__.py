@@ -29,6 +29,7 @@ from ._document_operations import DocumentOperations
 from ._group_operations import GroupOperations
 from ._kms_operations import KmsOperations
 from ._principal_operations import PrincipalOperations
+from ._process_definition_operations import ProcessDefinitionOperations
 from ._process_item_operations import ProcessItemOperations
 from ._process_operations import ProcessOperations
 from ._robot_operations import RobotOperations
@@ -44,6 +45,7 @@ __all__ = [
     "GroupOperations",
     "KmsOperations",
     "PrincipalOperations",
+    "ProcessDefinitionOperations",
     "ProcessItemOperations",
     "ProcessOperations",
     "RobotOperations",

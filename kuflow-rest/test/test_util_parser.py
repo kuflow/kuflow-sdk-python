@@ -23,6 +23,7 @@
 #
 
 import unittest
+from datetime import datetime, timedelta, timezone
 
 from kuflow_rest.utils import (
     generate_kuflow_group_string,
@@ -100,6 +101,62 @@ class UtilsParserTest(unittest.TestCase):
         self.assertEqual(kuflow_file.name, "dummy.pdf")
         self.assertIsNone(kuflow_file.original_name)
 
+    def test_parse_kuflow_file_ok_without_deleted_at(self):
+        kuflow_file = parse_kuflow_file(
+            "kuflow-file:uri=ku:dummy/xxx-ssss-yyyy;type=application/pdf;size=11111;name=dummy.pdf;"
+        )
+        self.assertIsNone(kuflow_file.deleted_at)
+
+    def test_parse_kuflow_file_ok_deleted_at(self):
+        kuflow_file = parse_kuflow_file(
+            "kuflow-file:"
+            "uri=ku:dummy/xxx-ssss-yyyy;"
+            "type=application/pdf;"
+            "size=11111;"
+            "name=dummy.pdf;"
+            "deleted-at=2026-12-01T10:00:00Z;"
+        )
+        self.assertEqual(kuflow_file.uri, "ku:dummy/xxx-ssss-yyyy")
+        self.assertEqual(kuflow_file.name, "dummy.pdf")
+        self.assertEqual(kuflow_file.deleted_at, datetime(2026, 12, 1, 10, 0, 0, tzinfo=timezone.utc))
+
+    def test_parse_kuflow_file_ok_deleted_at_encoded(self):
+        kuflow_file = parse_kuflow_file(
+            "kuflow-file:"
+            "uri=ku%3Adummy%2Fxxx-ssss-yyyy;"
+            "type=application%2Fpdf;"
+            "size=11111;"
+            "name=dummy.pdf;"
+            "deleted-at=2026-12-01T10%3A00%3A00.123456%2B02%3A00;"
+        )
+        self.assertEqual(kuflow_file.uri, "ku:dummy/xxx-ssss-yyyy")
+        self.assertEqual(kuflow_file.type, "application/pdf")
+        self.assertEqual(
+            kuflow_file.deleted_at,
+            datetime(2026, 12, 1, 10, 0, 0, 123456, tzinfo=timezone(timedelta(hours=2))),
+        )
+
+    def test_parse_kuflow_file_ok_deleted_at_invalid(self):
+        kuflow_file = parse_kuflow_file(
+            "kuflow-file:uri=ku:dummy/xxx-ssss-yyyy;type=application/pdf;size=11111;name=dummy.pdf;deleted-at=yesterday;"
+        )
+        self.assertEqual(kuflow_file.uri, "ku:dummy/xxx-ssss-yyyy")
+        self.assertIsNone(kuflow_file.deleted_at)
+
+    def test_parse_kuflow_file_ok_deleted_at_and_unknown_parts(self):
+        kuflow_file = parse_kuflow_file(
+            "kuflow-file:"
+            "uri=ku:dummy/xxx-ssss-yyyy;"
+            "type=application/pdf;"
+            "size=11111;"
+            "name=dummy.pdf;"
+            "unknown-key1=unknown-value1;"
+            "deleted-at=2026-12-01T10%3A00%3A00Z;"
+            "unknown-key2=unknown-value2;"
+        )
+        self.assertEqual(kuflow_file.name, "dummy.pdf")
+        self.assertEqual(kuflow_file.deleted_at, datetime(2026, 12, 1, 10, 0, 0, tzinfo=timezone.utc))
+
     def test_parse_kuflow_file_empty(self):
         kuflow_file = parse_kuflow_file("")
         self.assertIsNone(kuflow_file)
@@ -132,6 +189,35 @@ class UtilsParserTest(unittest.TestCase):
             "kuflow-file:uri=ku:dummy/xxx-ssss-yyyy;typeapplication/pdf;size=11111;name=dummy.pdf"
         )
         self.assertIsNone(kuflow_file)
+
+    def test_parse_kuflow_file_deleted_at_keeps_the_source(self):
+        source = (
+            "kuflow-file:"
+            "uri=ku%3Adummy%2Fxxx-ssss-yyyy;"
+            "type=application%2Fpdf;"
+            "size=11111;"
+            "name=dummy%20file%3B%3D.pdf;"
+            "original-name=original%20name.pdf;"
+            "deleted-at=2026-12-01T10%3A00%3A00.123456Z;"
+        )
+
+        kuflow_file = parse_kuflow_file(source)
+        self.assertEqual(str(kuflow_file), source)
+        self.assertEqual(kuflow_file.original, source)
+        self.assertEqual(kuflow_file.uri, "ku:dummy/xxx-ssss-yyyy")
+        self.assertEqual(kuflow_file.type, "application/pdf")
+        self.assertEqual(kuflow_file.size, 11111)
+        self.assertEqual(kuflow_file.name, "dummy file;=.pdf")
+        self.assertEqual(kuflow_file.original_name, "original name.pdf")
+        self.assertEqual(kuflow_file.deleted_at, datetime(2026, 12, 1, 10, 0, 0, 123456, tzinfo=timezone.utc))
+
+    def test_parse_kuflow_file_without_deleted_at_keeps_the_source(self):
+        source = "kuflow-file:uri=ku%3Adummy%2Fxxx-ssss-yyyy;type=application%2Fpdf;size=11111;name=dummy.pdf;"
+
+        kuflow_file = parse_kuflow_file(source)
+        self.assertEqual(str(kuflow_file), source)
+        self.assertEqual(kuflow_file.uri, "ku:dummy/xxx-ssss-yyyy")
+        self.assertIsNone(kuflow_file.deleted_at)
 
     def test_parse_kuflow_principal_ok(self):
         kuflow_principal = parse_kuflow_principal("kuflow-principal:id=xxx-ssss-yyyy;type=USER;name=Homer;")

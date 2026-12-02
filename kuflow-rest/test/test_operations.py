@@ -29,7 +29,13 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 
 from kuflow_rest import models
-from kuflow_rest.operations import BusinessArtifactOperations, DocumentOperations, GroupOperations, KmsOperations
+from kuflow_rest.operations import (
+    BusinessArtifactOperations,
+    DocumentOperations,
+    GroupOperations,
+    KmsOperations,
+    ProcessOperations,
+)
 
 from ._stubs import ENDPOINT
 
@@ -156,6 +162,57 @@ def test_given_a_document_uri_when_download_document_then_returns_its_content(st
     assert transport.requests[0].method == "GET"
     assert urlparse(transport.requests[0].url).path == "/v2024-06-14/documents/~actions/download"
     assert query == {"documentUri": [DOCUMENT_REFERENCE]}
+    assert content == b"hello"
+
+
+def test_given_a_plain_ku_uri_when_download_document_then_sends_it_as_it_is(stub_client):
+    kuflow_client, transport = stub_client(status_code=200, content=b"hello", content_type="application/octet-stream")
+
+    content = b"".join(DocumentOperations(kuflow_client).download_document(document_uri=DOCUMENT_URI))
+
+    query = parse_qs(urlparse(transport.requests[0].url).query)
+    assert query == {"documentUri": [DOCUMENT_URI]}
+    assert content == b"hello"
+
+
+DELETED_DOCUMENT_REFERENCE = f"{DOCUMENT_REFERENCE}deleted-at=2026-12-01T10%3A00%3A00Z;"
+DOWNLOADS_OF_A_DOCUMENT = {
+    "download_document": lambda kuflow_client, document_uri: DocumentOperations(kuflow_client).download_document(
+        document_uri=document_uri
+    ),
+    "download_process_document": lambda kuflow_client, document_uri: ProcessOperations(
+        kuflow_client
+    ).download_process_document(PROCESS_ID, document_uri=document_uri),
+    "download_business_artifact_document": lambda kuflow_client, document_uri: BusinessArtifactOperations(
+        kuflow_client
+    ).download_business_artifact_document(BUSINESS_ARTIFACT_ID, document_uri=document_uri),
+}
+
+
+@pytest.mark.parametrize("download", DOWNLOADS_OF_A_DOCUMENT.values(), ids=DOWNLOADS_OF_A_DOCUMENT.keys())
+def test_given_a_reference_deleted_by_the_document_retention_when_download_it_then_raises_without_a_request(
+    stub_client, download
+):
+    kuflow_client, transport = stub_client(status_code=200, content=b"hello", content_type="application/octet-stream")
+
+    with pytest.raises(ValueError) as error:
+        download(kuflow_client, DELETED_DOCUMENT_REFERENCE)
+
+    assert (
+        str(error.value) == "The document hello.txt was deleted by the document retention on 2026-12-01T10:00:00+00:00"
+    )
+    assert transport.requests == []
+
+
+@pytest.mark.parametrize("download", DOWNLOADS_OF_A_DOCUMENT.values(), ids=DOWNLOADS_OF_A_DOCUMENT.keys())
+def test_given_a_reference_not_deleted_when_download_it_then_sends_it_and_returns_its_content(stub_client, download):
+    kuflow_client, transport = stub_client(status_code=200, content=b"hello", content_type="application/octet-stream")
+
+    content = b"".join(download(kuflow_client, DOCUMENT_REFERENCE))
+
+    query = parse_qs(urlparse(transport.requests[0].url).query)
+    assert len(transport.requests) == 1
+    assert query["documentUri"] == [DOCUMENT_REFERENCE]
     assert content == b"hello"
 
 
