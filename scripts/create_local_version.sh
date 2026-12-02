@@ -6,7 +6,7 @@
 # Dev version follow the patter: X.X.X.devX
 
 ########################################
-VERSION=3.7.1.dev0
+VERSION=3.8.0
 ########################################
 
 
