@@ -45,6 +45,7 @@ from ._tenant_user_operations import TenantUserOperations  # type: ignore
 from ._process_definition_operations import ProcessDefinitionOperations  # type: ignore
 from ._process_operations import ProcessOperations  # type: ignore
 from ._process_item_operations import ProcessItemOperations  # type: ignore
+from ._application_operations import ApplicationOperations  # type: ignore
 from ._business_artifact_operations import BusinessArtifactOperations  # type: ignore
 from ._document_operations import DocumentOperations  # type: ignore
 from ._worker_operations import WorkerOperations  # type: ignore
@@ -64,6 +65,7 @@ __all__ = [
     "ProcessDefinitionOperations",
     "ProcessOperations",
     "ProcessItemOperations",
+    "ApplicationOperations",
     "BusinessArtifactOperations",
     "DocumentOperations",
     "WorkerOperations",

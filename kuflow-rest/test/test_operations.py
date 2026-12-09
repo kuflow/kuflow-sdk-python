@@ -49,11 +49,13 @@ FEED_ITEM_THREAD_ID = "019a8c3e-4b2d-7f10-8a3b-5c6d7e8f9a0b"
 FEED_ITEM_MESSAGE_ID = "019a8c3e-6d4f-7a21-9b4c-6d7e8f9a0b1c"
 FEED_ITEM_TENANT_ID = "00a9f1d4-3698-45a4-951c-66a468846aad"
 FEED_ITEM_BUSINESS_ARTIFACT_DEFINITION_ID = "b1c2d3e4-5678-90ab-cdef-1234567890ab"
+FEED_ITEM_APPLICATION_ID = "c1d2e3f4-5678-90ab-cdef-1234567890ab"
 FEED_ITEM_AUTHOR_ID = "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d"
 FEED_ITEM_THREAD = {
     "id": FEED_ITEM_THREAD_ID,
     "type": "THREAD",
     "tenantId": FEED_ITEM_TENANT_ID,
+    "applicationRef": {"id": FEED_ITEM_APPLICATION_ID, "code": "APP_CODE"},
     "businessArtifactDefinitionRef": {"id": FEED_ITEM_BUSINESS_ARTIFACT_DEFINITION_ID, "code": "ARTIFACT_DEF_CODE"},
     "status": "RUNNING",
     "progress": {"completed": 3, "total": 10},
@@ -244,6 +246,7 @@ def test_given_thread_create_params_when_create_business_artifact_feed_item_then
         id=FEED_ITEM_THREAD_ID,
         type=models.BusinessArtifactFeedItemType.THREAD,
         tenant_id=FEED_ITEM_TENANT_ID,
+        application_code="APP_CODE",
         business_artifact_definition_code="ARTIFACT_DEF_CODE",
         status=models.BusinessArtifactFeedItemStatus.RUNNING,
         progress=models.BusinessArtifactFeedItemProgress(completed=3, total=10),
@@ -258,6 +261,7 @@ def test_given_thread_create_params_when_create_business_artifact_feed_item_then
         "id": FEED_ITEM_THREAD_ID,
         "type": "THREAD",
         "tenantId": FEED_ITEM_TENANT_ID,
+        "applicationCode": "APP_CODE",
         "businessArtifactDefinitionCode": "ARTIFACT_DEF_CODE",
         "status": "RUNNING",
         "progress": {"completed": 3, "total": 10},
@@ -308,6 +312,8 @@ def test_given_a_business_artifact_feed_item_when_retrieve_business_artifact_fee
     assert transport.requests[0].url == f"{ENDPOINT}/business-artifact-feed-items/{FEED_ITEM_THREAD_ID}"
     assert feed_item.id == FEED_ITEM_THREAD_ID
     assert feed_item.tenant_id == FEED_ITEM_TENANT_ID
+    assert feed_item.application_ref.id == FEED_ITEM_APPLICATION_ID
+    assert feed_item.application_ref.code == "APP_CODE"
     assert feed_item.business_artifact_definition_ref.code == "ARTIFACT_DEF_CODE"
     assert feed_item.status == models.BusinessArtifactFeedItemStatus.RUNNING
     assert feed_item.progress.completed == 3

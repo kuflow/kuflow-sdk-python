@@ -463,6 +463,7 @@ CASES = [
             "size": 10,
             "sorts": ["createdAt"],
             "tenantIds": [TENANT_ID],
+            "applicationCodes": ["APP"],
             "businessArtifactDefinitionIds": [ID],
             "businessArtifactDefinitionCodes": ["BAD"],
             "values": ["FIELD eq 1"],
@@ -474,6 +475,7 @@ CASES = [
             "page": 1,
             "sort": ["createdAt"],
             "tenant_id": [TENANT_ID],
+            "application_code": ["APP"],
             "business_artifact_definition_id": [ID],
             "business_artifact_definition_code": ["BAD"],
             "value": ["FIELD eq 1"],
@@ -485,11 +487,21 @@ CASES = [
     Case(
         "create_business_artifact",
         "createBusinessArtifact",
-        {"id": OTHER_ID, "businessArtifactDefinitionCode": "BAD", "tenantId": TENANT_ID, "data": JSON_VALUE},
+        {
+            "id": OTHER_ID,
+            "businessArtifactDefinitionCode": "BAD",
+            "tenantId": TENANT_ID,
+            "applicationCode": "APP",
+            "data": JSON_VALUE,
+        },
         "business_artifact.create_business_artifact",
         {
             "business_artifact_create_params": models_rest.BusinessArtifactCreateParams(
-                id=OTHER_ID, business_artifact_definition_code="BAD", tenant_id=TENANT_ID, data=json_value()
+                id=OTHER_ID,
+                business_artifact_definition_code="BAD",
+                tenant_id=TENANT_ID,
+                application_code="APP",
+                data=json_value(),
             )
         },
         BUSINESS_ARTIFACT,
@@ -500,6 +512,7 @@ CASES = [
                 "'business_artifact_definition_id' or 'business_artifact_definition_code'",
             ),
             (("tenant_id",), "'tenant_id' is required when using 'business_artifact_definition_code'"),
+            (("application_code",), "'application_code' is required when using 'business_artifact_definition_code'"),
         ],
     ),
     Case(
@@ -628,6 +641,7 @@ CASES = [
             "id": OTHER_ID,
             "type": "MESSAGE",
             "tenantId": TENANT_ID,
+            "applicationCode": "APP",
             "businessArtifactDefinitionId": ID,
             "businessArtifactDefinitionCode": "BAD",
             "businessArtifactFeedItemThreadId": ID,
@@ -641,6 +655,7 @@ CASES = [
                 id=OTHER_ID,
                 type=models_rest.BusinessArtifactFeedItemType.MESSAGE,
                 tenant_id=TENANT_ID,
+                application_code="APP",
                 business_artifact_definition_id=ID,
                 business_artifact_definition_code="BAD",
                 business_artifact_feed_item_thread_id=ID,
@@ -660,6 +675,7 @@ CASES = [
                 "'business_artifact_definition_id' or 'business_artifact_definition_code'",
             ),
             (("tenant_id",), "'tenant_id' is required when using 'business_artifact_definition_code'"),
+            (("application_code",), "'application_code' is required when using 'business_artifact_definition_code'"),
             (("message",), "'message.text' is required for message items"),
         ],
     ),

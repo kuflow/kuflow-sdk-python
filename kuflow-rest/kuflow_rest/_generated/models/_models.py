@@ -147,6 +147,372 @@ class AbstractDeleted(AbstractAudited):
         self.deleted_at = deleted_at
 
 
+class Application(AbstractAudited):
+    """A whole Application: the business artifact definitions that it groups, live and in their order,
+    and the permissions of each one and of the Application. Its parts refer to each other by code:
+    a business artifact definition that an action creates.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar created_by: Who create this model.
+    :vartype created_by: str
+    :ivar created_at: When this model was created.
+    :vartype created_at: ~datetime.datetime
+    :ivar last_modified_by: Who was last update this model.
+    :vartype last_modified_by: str
+    :ivar last_modified_at: When this model type was last updated.
+    :vartype last_modified_at: ~datetime.datetime
+    :ivar id: Required.
+    :vartype id: str
+    :ivar code: Required.
+    :vartype code: str
+    :ivar name: Required.
+    :vartype name: str
+    :ivar description:
+    :vartype description: str
+    :ivar icon:
+    :vartype icon: str
+    :ivar encrypted: Whether the Application is confidential: its business artifacts are encrypted
+     with its own key.
+    :vartype encrypted: bool
+    :ivar tenant_id: Required.
+    :vartype tenant_id: str
+    :ivar revision: A hash of the whole Application. Any change in it gives another one, including
+     a change in its permissions or in one of its business artifact definitions. Required.
+    :vartype revision: str
+    :ivar rbac_entries: Required.
+    :vartype rbac_entries: list[~kuflow.rest.models.ApplicationRbacEntry]
+    :ivar business_artifact_definitions: Its live business artifact definitions, in their order.
+     Required.
+    :vartype business_artifact_definitions: list[~kuflow.rest.models.BusinessArtifactDefinition]
+    """
+
+    _validation = {
+        "id": {"required": True},
+        "code": {"required": True},
+        "name": {"required": True},
+        "tenant_id": {"required": True},
+        "revision": {"required": True},
+        "rbac_entries": {"required": True},
+        "business_artifact_definitions": {"required": True},
+    }
+
+    _attribute_map = {
+        "created_by": {"key": "createdBy", "type": "str"},
+        "created_at": {"key": "createdAt", "type": "iso-8601"},
+        "last_modified_by": {"key": "lastModifiedBy", "type": "str"},
+        "last_modified_at": {"key": "lastModifiedAt", "type": "iso-8601"},
+        "id": {"key": "id", "type": "str"},
+        "code": {"key": "code", "type": "str"},
+        "name": {"key": "name", "type": "str"},
+        "description": {"key": "description", "type": "str"},
+        "icon": {"key": "icon", "type": "str"},
+        "encrypted": {"key": "encrypted", "type": "bool"},
+        "tenant_id": {"key": "tenantId", "type": "str"},
+        "revision": {"key": "revision", "type": "str"},
+        "rbac_entries": {"key": "rbacEntries", "type": "[ApplicationRbacEntry]"},
+        "business_artifact_definitions": {"key": "businessArtifactDefinitions", "type": "[BusinessArtifactDefinition]"},
+    }
+
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        code: str,
+        name: str,
+        tenant_id: str,
+        revision: str,
+        rbac_entries: list["_models.ApplicationRbacEntry"],
+        business_artifact_definitions: list["_models.BusinessArtifactDefinition"],
+        created_by: Optional[str] = None,
+        created_at: Optional[datetime.datetime] = None,
+        last_modified_by: Optional[str] = None,
+        last_modified_at: Optional[datetime.datetime] = None,
+        description: Optional[str] = None,
+        icon: Optional[str] = None,
+        encrypted: Optional[bool] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword created_by: Who create this model.
+        :paramtype created_by: str
+        :keyword created_at: When this model was created.
+        :paramtype created_at: ~datetime.datetime
+        :keyword last_modified_by: Who was last update this model.
+        :paramtype last_modified_by: str
+        :keyword last_modified_at: When this model type was last updated.
+        :paramtype last_modified_at: ~datetime.datetime
+        :keyword id: Required.
+        :paramtype id: str
+        :keyword code: Required.
+        :paramtype code: str
+        :keyword name: Required.
+        :paramtype name: str
+        :keyword description:
+        :paramtype description: str
+        :keyword icon:
+        :paramtype icon: str
+        :keyword encrypted: Whether the Application is confidential: its business artifacts are
+         encrypted with its own key.
+        :paramtype encrypted: bool
+        :keyword tenant_id: Required.
+        :paramtype tenant_id: str
+        :keyword revision: A hash of the whole Application. Any change in it gives another one,
+         including a change in its permissions or in one of its business artifact definitions. Required.
+        :paramtype revision: str
+        :keyword rbac_entries: Required.
+        :paramtype rbac_entries: list[~kuflow.rest.models.ApplicationRbacEntry]
+        :keyword business_artifact_definitions: Its live business artifact definitions, in their order.
+         Required.
+        :paramtype business_artifact_definitions: list[~kuflow.rest.models.BusinessArtifactDefinition]
+        """
+        super().__init__(
+            created_by=created_by,
+            created_at=created_at,
+            last_modified_by=last_modified_by,
+            last_modified_at=last_modified_at,
+            **kwargs,
+        )
+        self.id = id
+        self.code = code
+        self.name = name
+        self.description = description
+        self.icon = icon
+        self.encrypted = encrypted
+        self.tenant_id = tenant_id
+        self.revision = revision
+        self.rbac_entries = rbac_entries
+        self.business_artifact_definitions = business_artifact_definitions
+
+
+class Page(_serialization.Model):
+    """Page.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar metadata: Required.
+    :vartype metadata: ~kuflow.rest.models.PageMetadata
+    """
+
+    _validation = {
+        "metadata": {"required": True},
+    }
+
+    _attribute_map = {
+        "metadata": {"key": "metadata", "type": "PageMetadata"},
+    }
+
+    def __init__(self, *, metadata: "_models.PageMetadata", **kwargs: Any) -> None:
+        """
+        :keyword metadata: Required.
+        :paramtype metadata: ~kuflow.rest.models.PageMetadata
+        """
+        super().__init__(**kwargs)
+        self.metadata = metadata
+
+
+class ApplicationPage(Page):
+    """ApplicationPage.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar metadata: Required.
+    :vartype metadata: ~kuflow.rest.models.PageMetadata
+    :ivar content: Required.
+    :vartype content: list[~kuflow.rest.models.ApplicationPageItem]
+    """
+
+    _validation = {
+        "metadata": {"required": True},
+        "content": {"required": True},
+    }
+
+    _attribute_map = {
+        "metadata": {"key": "metadata", "type": "PageMetadata"},
+        "content": {"key": "content", "type": "[ApplicationPageItem]"},
+    }
+
+    def __init__(
+        self, *, metadata: "_models.PageMetadata", content: list["_models.ApplicationPageItem"], **kwargs: Any
+    ) -> None:
+        """
+        :keyword metadata: Required.
+        :paramtype metadata: ~kuflow.rest.models.PageMetadata
+        :keyword content: Required.
+        :paramtype content: list[~kuflow.rest.models.ApplicationPageItem]
+        """
+        super().__init__(metadata=metadata, **kwargs)
+        self.content = content
+
+
+class ApplicationPageItem(_serialization.Model):
+    """ApplicationPageItem.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar id: Required.
+    :vartype id: str
+    :ivar code: Required.
+    :vartype code: str
+    :ivar name: Required.
+    :vartype name: str
+    :ivar tenant_id: Required.
+    :vartype tenant_id: str
+    """
+
+    _validation = {
+        "id": {"required": True},
+        "code": {"required": True},
+        "name": {"required": True},
+        "tenant_id": {"required": True},
+    }
+
+    _attribute_map = {
+        "id": {"key": "id", "type": "str"},
+        "code": {"key": "code", "type": "str"},
+        "name": {"key": "name", "type": "str"},
+        "tenant_id": {"key": "tenantId", "type": "str"},
+    }
+
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        code: str,
+        name: str,
+        tenant_id: str,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword id: Required.
+        :paramtype id: str
+        :keyword code: Required.
+        :paramtype code: str
+        :keyword name: Required.
+        :paramtype name: str
+        :keyword tenant_id: Required.
+        :paramtype tenant_id: str
+        """
+        super().__init__(**kwargs)
+        self.id = id
+        self.code = code
+        self.name = name
+        self.tenant_id = tenant_id
+
+
+class ApplicationRbacEntry(_serialization.Model):
+    """The assignment of a role of an Application, or of one of its business artifact definitions, to
+    a principal.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar role: The code of the role. Required.
+    :vartype role: str
+    :ivar principal_type: Known values are: "TENANT_USER", "GROUP", "API_KEY", and "EXPRESSION".
+    :vartype principal_type: str or ~kuflow.rest.models.ApplicationRbacPrincipalType
+    :ivar principal_id: The id of the principal, also when it no longer exists.
+    :vartype principal_id: str
+    :ivar group_code: With a GROUP principal that exists.
+    :vartype group_code: str
+    :ivar api_key_code: With an API_KEY principal that exists.
+    :vartype api_key_code: str
+    :ivar tenant_user_email: With a TENANT_USER principal that exists.
+    :vartype tenant_user_email: str
+    :ivar expression: With an EXPRESSION principal.
+    :vartype expression: str
+    """
+
+    _validation = {
+        "role": {"required": True},
+    }
+
+    _attribute_map = {
+        "role": {"key": "role", "type": "str"},
+        "principal_type": {"key": "principalType", "type": "str"},
+        "principal_id": {"key": "principalId", "type": "str"},
+        "group_code": {"key": "groupCode", "type": "str"},
+        "api_key_code": {"key": "apiKeyCode", "type": "str"},
+        "tenant_user_email": {"key": "tenantUserEmail", "type": "str"},
+        "expression": {"key": "expression", "type": "str"},
+    }
+
+    def __init__(
+        self,
+        *,
+        role: str,
+        principal_type: Optional[Union[str, "_models.ApplicationRbacPrincipalType"]] = None,
+        principal_id: Optional[str] = None,
+        group_code: Optional[str] = None,
+        api_key_code: Optional[str] = None,
+        tenant_user_email: Optional[str] = None,
+        expression: Optional[str] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword role: The code of the role. Required.
+        :paramtype role: str
+        :keyword principal_type: Known values are: "TENANT_USER", "GROUP", "API_KEY", and "EXPRESSION".
+        :paramtype principal_type: str or ~kuflow.rest.models.ApplicationRbacPrincipalType
+        :keyword principal_id: The id of the principal, also when it no longer exists.
+        :paramtype principal_id: str
+        :keyword group_code: With a GROUP principal that exists.
+        :paramtype group_code: str
+        :keyword api_key_code: With an API_KEY principal that exists.
+        :paramtype api_key_code: str
+        :keyword tenant_user_email: With a TENANT_USER principal that exists.
+        :paramtype tenant_user_email: str
+        :keyword expression: With an EXPRESSION principal.
+        :paramtype expression: str
+        """
+        super().__init__(**kwargs)
+        self.role = role
+        self.principal_type = principal_type
+        self.principal_id = principal_id
+        self.group_code = group_code
+        self.api_key_code = api_key_code
+        self.tenant_user_email = tenant_user_email
+        self.expression = expression
+
+
+class ApplicationRef(_serialization.Model):
+    """ApplicationRef.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar id: Required.
+    :vartype id: str
+    :ivar code: Required.
+    :vartype code: str
+    """
+
+    _validation = {
+        "id": {"required": True},
+        "code": {"required": True},
+    }
+
+    _attribute_map = {
+        "id": {"key": "id", "type": "str"},
+        "code": {"key": "code", "type": "str"},
+    }
+
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        code: str,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword id: Required.
+        :paramtype id: str
+        :keyword code: Required.
+        :paramtype code: str
+        """
+        super().__init__(**kwargs)
+        self.id = id
+        self.code = code
+
+
 class Authentication(AbstractAudited):
     """Authentication.
 
@@ -397,6 +763,8 @@ class BusinessArtifact(AbstractDeleted):
     :vartype uri: str
     :ivar tenant_id: Tenant ID. Required.
     :vartype tenant_id: str
+    :ivar application_ref: Required.
+    :vartype application_ref: ~kuflow.rest.models.ApplicationRef
     :ivar business_artifact_definition_ref: Required.
     :vartype business_artifact_definition_ref: ~kuflow.rest.models.BusinessArtifactDefinitionRef
     :ivar data: Json value.
@@ -406,6 +774,7 @@ class BusinessArtifact(AbstractDeleted):
     _validation = {
         "id": {"required": True},
         "tenant_id": {"required": True},
+        "application_ref": {"required": True},
         "business_artifact_definition_ref": {"required": True},
     }
 
@@ -419,6 +788,7 @@ class BusinessArtifact(AbstractDeleted):
         "id": {"key": "id", "type": "str"},
         "uri": {"key": "uri", "type": "str"},
         "tenant_id": {"key": "tenantId", "type": "str"},
+        "application_ref": {"key": "applicationRef", "type": "ApplicationRef"},
         "business_artifact_definition_ref": {
             "key": "businessArtifactDefinitionRef",
             "type": "BusinessArtifactDefinitionRef",
@@ -431,6 +801,7 @@ class BusinessArtifact(AbstractDeleted):
         *,
         id: str,  # pylint: disable=redefined-builtin
         tenant_id: str,
+        application_ref: "_models.ApplicationRef",
         business_artifact_definition_ref: "_models.BusinessArtifactDefinitionRef",
         created_by: Optional[str] = None,
         created_at: Optional[datetime.datetime] = None,
@@ -461,6 +832,8 @@ class BusinessArtifact(AbstractDeleted):
         :paramtype uri: str
         :keyword tenant_id: Tenant ID. Required.
         :paramtype tenant_id: str
+        :keyword application_ref: Required.
+        :paramtype application_ref: ~kuflow.rest.models.ApplicationRef
         :keyword business_artifact_definition_ref: Required.
         :paramtype business_artifact_definition_ref: ~kuflow.rest.models.BusinessArtifactDefinitionRef
         :keyword data: Json value.
@@ -478,6 +851,7 @@ class BusinessArtifact(AbstractDeleted):
         self.id = id
         self.uri = uri
         self.tenant_id = tenant_id
+        self.application_ref = application_ref
         self.business_artifact_definition_ref = business_artifact_definition_ref
         self.data = data
 
@@ -1098,8 +1472,10 @@ class BusinessArtifactActionStartWorkflow(_serialization.Model):
 
 
 class BusinessArtifactCreateParams(_serialization.Model):
-    """Params to create a Business Artifact. Either ``businessArtifactDefinitionId`` or
-    ``businessArtifactDefinitionCode`` (with ``tenantId``\\ ) must be provided.
+    """Params to create a Business Artifact. Either ``businessArtifactDefinitionId``\\ , or
+    ``businessArtifactDefinitionCode`` with ``tenantId`` and ``applicationCode``\\ , must be
+    provided: a code is only unique in its application, and it is looked up in that one. With
+    ``businessArtifactDefinitionId``\\ , the other three are ignored.
 
     :ivar id:
     :vartype id: str
@@ -1107,6 +1483,8 @@ class BusinessArtifactCreateParams(_serialization.Model):
     :vartype business_artifact_definition_id: str
     :ivar tenant_id:
     :vartype tenant_id: str
+    :ivar application_code: The code of the application of the Business Artifact Definition.
+    :vartype application_code: str
     :ivar business_artifact_definition_code:
     :vartype business_artifact_definition_code: str
     :ivar data: Json value.
@@ -1117,6 +1495,7 @@ class BusinessArtifactCreateParams(_serialization.Model):
         "id": {"key": "id", "type": "str"},
         "business_artifact_definition_id": {"key": "businessArtifactDefinitionId", "type": "str"},
         "tenant_id": {"key": "tenantId", "type": "str"},
+        "application_code": {"key": "applicationCode", "type": "str"},
         "business_artifact_definition_code": {"key": "businessArtifactDefinitionCode", "type": "str"},
         "data": {"key": "data", "type": "JsonValue"},
     }
@@ -1127,6 +1506,7 @@ class BusinessArtifactCreateParams(_serialization.Model):
         id: Optional[str] = None,  # pylint: disable=redefined-builtin
         business_artifact_definition_id: Optional[str] = None,
         tenant_id: Optional[str] = None,
+        application_code: Optional[str] = None,
         business_artifact_definition_code: Optional[str] = None,
         data: Optional["_models.JsonValue"] = None,
         **kwargs: Any,
@@ -1138,6 +1518,8 @@ class BusinessArtifactCreateParams(_serialization.Model):
         :paramtype business_artifact_definition_id: str
         :keyword tenant_id:
         :paramtype tenant_id: str
+        :keyword application_code: The code of the application of the Business Artifact Definition.
+        :paramtype application_code: str
         :keyword business_artifact_definition_code:
         :paramtype business_artifact_definition_code: str
         :keyword data: Json value.
@@ -1147,6 +1529,7 @@ class BusinessArtifactCreateParams(_serialization.Model):
         self.id = id
         self.business_artifact_definition_id = business_artifact_definition_id
         self.tenant_id = tenant_id
+        self.application_code = application_code
         self.business_artifact_definition_code = business_artifact_definition_code
         self.data = data
 
@@ -1175,6 +1558,519 @@ class BusinessArtifactDataUpdateParams(_serialization.Model):
         """
         super().__init__(**kwargs)
         self.data = data
+
+
+class BusinessArtifactDefinition(_serialization.Model):
+    """A business artifact definition of an Application: the form of the value of its business
+    artifacts, the actions that their users can run, and how they are listed by default.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar id: Required.
+    :vartype id: str
+    :ivar code: Required.
+    :vartype code: str
+    :ivar name: Required.
+    :vartype name: str
+    :ivar description: Required.
+    :vartype description: str
+    :ivar icon:
+    :vartype icon: str
+    :ivar value_definition: A form, with its parts as JSON. Required.
+    :vartype value_definition: ~kuflow.rest.models.BusinessArtifactDefinitionJsonDefinition
+    :ivar action_definitions: Required.
+    :vartype action_definitions:
+     list[~kuflow.rest.models.BusinessArtifactDefinitionActionDefinition]
+    :ivar default_filter: The criteria that its business artifacts are listed with by default.
+     Required.
+    :vartype default_filter: list[~kuflow.rest.models.BusinessArtifactDefinitionFilterCriterion]
+    :ivar default_sort: How its business artifacts are sorted by default.
+    :vartype default_sort: ~kuflow.rest.models.BusinessArtifactDefinitionSort
+    :ivar rbac_entries: Required.
+    :vartype rbac_entries: list[~kuflow.rest.models.ApplicationRbacEntry]
+    """
+
+    _validation = {
+        "id": {"required": True},
+        "code": {"required": True},
+        "name": {"required": True},
+        "description": {"required": True},
+        "value_definition": {"required": True},
+        "action_definitions": {"required": True},
+        "default_filter": {"required": True},
+        "rbac_entries": {"required": True},
+    }
+
+    _attribute_map = {
+        "id": {"key": "id", "type": "str"},
+        "code": {"key": "code", "type": "str"},
+        "name": {"key": "name", "type": "str"},
+        "description": {"key": "description", "type": "str"},
+        "icon": {"key": "icon", "type": "str"},
+        "value_definition": {"key": "valueDefinition", "type": "BusinessArtifactDefinitionJsonDefinition"},
+        "action_definitions": {"key": "actionDefinitions", "type": "[BusinessArtifactDefinitionActionDefinition]"},
+        "default_filter": {"key": "defaultFilter", "type": "[BusinessArtifactDefinitionFilterCriterion]"},
+        "default_sort": {"key": "defaultSort", "type": "BusinessArtifactDefinitionSort"},
+        "rbac_entries": {"key": "rbacEntries", "type": "[ApplicationRbacEntry]"},
+    }
+
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        code: str,
+        name: str,
+        description: str,
+        value_definition: "_models.BusinessArtifactDefinitionJsonDefinition",
+        action_definitions: list["_models.BusinessArtifactDefinitionActionDefinition"],
+        default_filter: list["_models.BusinessArtifactDefinitionFilterCriterion"],
+        rbac_entries: list["_models.ApplicationRbacEntry"],
+        icon: Optional[str] = None,
+        default_sort: Optional["_models.BusinessArtifactDefinitionSort"] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword id: Required.
+        :paramtype id: str
+        :keyword code: Required.
+        :paramtype code: str
+        :keyword name: Required.
+        :paramtype name: str
+        :keyword description: Required.
+        :paramtype description: str
+        :keyword icon:
+        :paramtype icon: str
+        :keyword value_definition: A form, with its parts as JSON. Required.
+        :paramtype value_definition: ~kuflow.rest.models.BusinessArtifactDefinitionJsonDefinition
+        :keyword action_definitions: Required.
+        :paramtype action_definitions:
+         list[~kuflow.rest.models.BusinessArtifactDefinitionActionDefinition]
+        :keyword default_filter: The criteria that its business artifacts are listed with by default.
+         Required.
+        :paramtype default_filter: list[~kuflow.rest.models.BusinessArtifactDefinitionFilterCriterion]
+        :keyword default_sort: How its business artifacts are sorted by default.
+        :paramtype default_sort: ~kuflow.rest.models.BusinessArtifactDefinitionSort
+        :keyword rbac_entries: Required.
+        :paramtype rbac_entries: list[~kuflow.rest.models.ApplicationRbacEntry]
+        """
+        super().__init__(**kwargs)
+        self.id = id
+        self.code = code
+        self.name = name
+        self.description = description
+        self.icon = icon
+        self.value_definition = value_definition
+        self.action_definitions = action_definitions
+        self.default_filter = default_filter
+        self.default_sort = default_sort
+        self.rbac_entries = rbac_entries
+
+
+class BusinessArtifactDefinitionActionDefinition(_serialization.Model):  # pylint: disable=name-too-long
+    """An action that the users of a business artifact can run. The populated sub-field (\\
+    ``downloadable``\\ , ``startWorkflow``\\ , ``startProcess``\\ , ``createBusinessArtifact``\\ )
+    is dictated by ``type``.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar id: Required.
+    :vartype id: str
+    :ivar type: Type of a Business Artifact action. Required. Known values are: "START_WORKFLOW",
+     "START_PROCESS", "DOWNLOADABLE", and "CREATE_BUSINESS_ARTIFACT".
+    :vartype type: str or ~kuflow.rest.models.BusinessArtifactActionType
+    :ivar code: Required.
+    :vartype code: str
+    :ivar name: Required.
+    :vartype name: str
+    :ivar require_confirmation:
+    :vartype require_confirmation: bool
+    :ivar confirmation_description:
+    :vartype confirmation_description: str
+    :ivar execution_type: How an action runs: INDIVIDUAL on one business artifact, BATCH on several
+     at once, and GENERIC on none. Required. Known values are: "INDIVIDUAL", "BATCH", and "GENERIC".
+    :vartype execution_type: str or
+     ~kuflow.rest.models.BusinessArtifactDefinitionActionExecutionType
+    :ivar batch_execution_mode: How a BATCH action runs: PER_ARTIFACT, once for each business
+     artifact, or BULK, once for all. Required. Known values are: "PER_ARTIFACT" and "BULK".
+    :vartype batch_execution_mode: str or
+     ~kuflow.rest.models.BusinessArtifactDefinitionActionBatchExecutionMode
+    :ivar availability_expression: A jq expression over the business artifact that says when the
+     action is available.
+    :vartype availability_expression: str
+    :ivar icon:
+    :vartype icon: str
+    :ivar roles: The roles that can run it. Required.
+    :vartype roles: list[str]
+    :ivar downloadable: The workflow that an action of type DOWNLOADABLE or START_WORKFLOW starts,
+     and the form of its input.
+    :vartype downloadable: ~kuflow.rest.models.BusinessArtifactDefinitionActionDefinitionWorkflow
+    :ivar start_workflow: The workflow that an action of type DOWNLOADABLE or START_WORKFLOW
+     starts, and the form of its input.
+    :vartype start_workflow: ~kuflow.rest.models.BusinessArtifactDefinitionActionDefinitionWorkflow
+    :ivar start_process:
+    :vartype start_process:
+     ~kuflow.rest.models.BusinessArtifactDefinitionActionDefinitionStartProcess
+    :ivar create_business_artifact:
+    :vartype create_business_artifact:
+     ~kuflow.rest.models.BusinessArtifactDefinitionActionDefinitionCreateBusinessArtifact
+    """
+
+    _validation = {
+        "id": {"required": True},
+        "type": {"required": True},
+        "code": {"required": True},
+        "name": {"required": True},
+        "execution_type": {"required": True},
+        "batch_execution_mode": {"required": True},
+        "roles": {"required": True},
+    }
+
+    _attribute_map = {
+        "id": {"key": "id", "type": "str"},
+        "type": {"key": "type", "type": "str"},
+        "code": {"key": "code", "type": "str"},
+        "name": {"key": "name", "type": "str"},
+        "require_confirmation": {"key": "requireConfirmation", "type": "bool"},
+        "confirmation_description": {"key": "confirmationDescription", "type": "str"},
+        "execution_type": {"key": "executionType", "type": "str"},
+        "batch_execution_mode": {"key": "batchExecutionMode", "type": "str"},
+        "availability_expression": {"key": "availabilityExpression", "type": "str"},
+        "icon": {"key": "icon", "type": "str"},
+        "roles": {"key": "roles", "type": "[str]"},
+        "downloadable": {"key": "downloadable", "type": "BusinessArtifactDefinitionActionDefinitionWorkflow"},
+        "start_workflow": {"key": "startWorkflow", "type": "BusinessArtifactDefinitionActionDefinitionWorkflow"},
+        "start_process": {"key": "startProcess", "type": "BusinessArtifactDefinitionActionDefinitionStartProcess"},
+        "create_business_artifact": {
+            "key": "createBusinessArtifact",
+            "type": "BusinessArtifactDefinitionActionDefinitionCreateBusinessArtifact",
+        },
+    }
+
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        type: Union[str, "_models.BusinessArtifactActionType"],
+        code: str,
+        name: str,
+        execution_type: Union[str, "_models.BusinessArtifactDefinitionActionExecutionType"],
+        batch_execution_mode: Union[str, "_models.BusinessArtifactDefinitionActionBatchExecutionMode"],
+        roles: list[str],
+        require_confirmation: Optional[bool] = None,
+        confirmation_description: Optional[str] = None,
+        availability_expression: Optional[str] = None,
+        icon: Optional[str] = None,
+        downloadable: Optional["_models.BusinessArtifactDefinitionActionDefinitionWorkflow"] = None,
+        start_workflow: Optional["_models.BusinessArtifactDefinitionActionDefinitionWorkflow"] = None,
+        start_process: Optional["_models.BusinessArtifactDefinitionActionDefinitionStartProcess"] = None,
+        create_business_artifact: Optional[
+            "_models.BusinessArtifactDefinitionActionDefinitionCreateBusinessArtifact"
+        ] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword id: Required.
+        :paramtype id: str
+        :keyword type: Type of a Business Artifact action. Required. Known values are:
+         "START_WORKFLOW", "START_PROCESS", "DOWNLOADABLE", and "CREATE_BUSINESS_ARTIFACT".
+        :paramtype type: str or ~kuflow.rest.models.BusinessArtifactActionType
+        :keyword code: Required.
+        :paramtype code: str
+        :keyword name: Required.
+        :paramtype name: str
+        :keyword require_confirmation:
+        :paramtype require_confirmation: bool
+        :keyword confirmation_description:
+        :paramtype confirmation_description: str
+        :keyword execution_type: How an action runs: INDIVIDUAL on one business artifact, BATCH on
+         several at once, and GENERIC on none. Required. Known values are: "INDIVIDUAL", "BATCH", and
+         "GENERIC".
+        :paramtype execution_type: str or
+         ~kuflow.rest.models.BusinessArtifactDefinitionActionExecutionType
+        :keyword batch_execution_mode: How a BATCH action runs: PER_ARTIFACT, once for each business
+         artifact, or BULK, once for all. Required. Known values are: "PER_ARTIFACT" and "BULK".
+        :paramtype batch_execution_mode: str or
+         ~kuflow.rest.models.BusinessArtifactDefinitionActionBatchExecutionMode
+        :keyword availability_expression: A jq expression over the business artifact that says when the
+         action is available.
+        :paramtype availability_expression: str
+        :keyword icon:
+        :paramtype icon: str
+        :keyword roles: The roles that can run it. Required.
+        :paramtype roles: list[str]
+        :keyword downloadable: The workflow that an action of type DOWNLOADABLE or START_WORKFLOW
+         starts, and the form of its input.
+        :paramtype downloadable: ~kuflow.rest.models.BusinessArtifactDefinitionActionDefinitionWorkflow
+        :keyword start_workflow: The workflow that an action of type DOWNLOADABLE or START_WORKFLOW
+         starts, and the form of its input.
+        :paramtype start_workflow:
+         ~kuflow.rest.models.BusinessArtifactDefinitionActionDefinitionWorkflow
+        :keyword start_process:
+        :paramtype start_process:
+         ~kuflow.rest.models.BusinessArtifactDefinitionActionDefinitionStartProcess
+        :keyword create_business_artifact:
+        :paramtype create_business_artifact:
+         ~kuflow.rest.models.BusinessArtifactDefinitionActionDefinitionCreateBusinessArtifact
+        """
+        super().__init__(**kwargs)
+        self.id = id
+        self.type = type
+        self.code = code
+        self.name = name
+        self.require_confirmation = require_confirmation
+        self.confirmation_description = confirmation_description
+        self.execution_type = execution_type
+        self.batch_execution_mode = batch_execution_mode
+        self.availability_expression = availability_expression
+        self.icon = icon
+        self.roles = roles
+        self.downloadable = downloadable
+        self.start_workflow = start_workflow
+        self.start_process = start_process
+        self.create_business_artifact = create_business_artifact
+
+
+class BusinessArtifactDefinitionActionDefinitionCreateBusinessArtifact(_serialization.Model):  # pylint: disable=name-too-long
+    """BusinessArtifactDefinitionActionDefinitionCreateBusinessArtifact.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar business_artifact_definition_code: The code of the business artifact definition, of the
+     same Application, that the action creates. Required.
+    :vartype business_artifact_definition_code: str
+    :ivar data_expression: A jq expression over the business artifact that gives the value of the
+     one that it creates.
+    :vartype data_expression: str
+    """
+
+    _validation = {
+        "business_artifact_definition_code": {"required": True},
+    }
+
+    _attribute_map = {
+        "business_artifact_definition_code": {"key": "businessArtifactDefinitionCode", "type": "str"},
+        "data_expression": {"key": "dataExpression", "type": "str"},
+    }
+
+    def __init__(
+        self, *, business_artifact_definition_code: str, data_expression: Optional[str] = None, **kwargs: Any
+    ) -> None:
+        """
+        :keyword business_artifact_definition_code: The code of the business artifact definition, of
+         the same Application, that the action creates. Required.
+        :paramtype business_artifact_definition_code: str
+        :keyword data_expression: A jq expression over the business artifact that gives the value of
+         the one that it creates.
+        :paramtype data_expression: str
+        """
+        super().__init__(**kwargs)
+        self.business_artifact_definition_code = business_artifact_definition_code
+        self.data_expression = data_expression
+
+
+class BusinessArtifactDefinitionActionDefinitionStartProcess(_serialization.Model):  # pylint: disable=name-too-long
+    """BusinessArtifactDefinitionActionDefinitionStartProcess.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar process_definition_id: The Process Definition of the process that the action starts.
+     Required.
+    :vartype process_definition_id: str
+    :ivar process_definition_code: Its code, while it exists.
+    :vartype process_definition_code: str
+    :ivar metadata_expression: A jq expression over the business artifact that gives the metadata
+     of the process.
+    :vartype metadata_expression: str
+    """
+
+    _validation = {
+        "process_definition_id": {"required": True},
+    }
+
+    _attribute_map = {
+        "process_definition_id": {"key": "processDefinitionId", "type": "str"},
+        "process_definition_code": {"key": "processDefinitionCode", "type": "str"},
+        "metadata_expression": {"key": "metadataExpression", "type": "str"},
+    }
+
+    def __init__(
+        self,
+        *,
+        process_definition_id: str,
+        process_definition_code: Optional[str] = None,
+        metadata_expression: Optional[str] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword process_definition_id: The Process Definition of the process that the action starts.
+         Required.
+        :paramtype process_definition_id: str
+        :keyword process_definition_code: Its code, while it exists.
+        :paramtype process_definition_code: str
+        :keyword metadata_expression: A jq expression over the business artifact that gives the
+         metadata of the process.
+        :paramtype metadata_expression: str
+        """
+        super().__init__(**kwargs)
+        self.process_definition_id = process_definition_id
+        self.process_definition_code = process_definition_code
+        self.metadata_expression = metadata_expression
+
+
+class BusinessArtifactDefinitionActionDefinitionWorkflow(_serialization.Model):  # pylint: disable=name-too-long
+    """The workflow that an action of type DOWNLOADABLE or START_WORKFLOW starts, and the form of its
+    input.
+
+    :ivar task_queue:
+    :vartype task_queue: str
+    :ivar workflow_type:
+    :vartype workflow_type: str
+    :ivar input_definition: A form, with its parts as JSON.
+    :vartype input_definition: ~kuflow.rest.models.BusinessArtifactDefinitionJsonDefinition
+    """
+
+    _attribute_map = {
+        "task_queue": {"key": "taskQueue", "type": "str"},
+        "workflow_type": {"key": "workflowType", "type": "str"},
+        "input_definition": {"key": "inputDefinition", "type": "BusinessArtifactDefinitionJsonDefinition"},
+    }
+
+    def __init__(
+        self,
+        *,
+        task_queue: Optional[str] = None,
+        workflow_type: Optional[str] = None,
+        input_definition: Optional["_models.BusinessArtifactDefinitionJsonDefinition"] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword task_queue:
+        :paramtype task_queue: str
+        :keyword workflow_type:
+        :paramtype workflow_type: str
+        :keyword input_definition: A form, with its parts as JSON.
+        :paramtype input_definition: ~kuflow.rest.models.BusinessArtifactDefinitionJsonDefinition
+        """
+        super().__init__(**kwargs)
+        self.task_queue = task_queue
+        self.workflow_type = workflow_type
+        self.input_definition = input_definition
+
+
+class BusinessArtifactDefinitionFilterCriterion(_serialization.Model):  # pylint: disable=name-too-long
+    """BusinessArtifactDefinitionFilterCriterion.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar code: What it filters by, as the search of business artifacts names it. Required.
+    :vartype code: str
+    :ivar operation: Required. Known values are: "EQUAL", "LESS_THAN_OR_EQUAL_TO",
+     "GREATER_THAN_OR_EQUAL_TO", "BETWEEN", "CONTAINS", and "IN".
+    :vartype operation: str or ~kuflow.rest.models.BusinessArtifactDefinitionFilterOperation
+    :ivar values: Required.
+    :vartype values: list[str]
+    """
+
+    _validation = {
+        "code": {"required": True},
+        "operation": {"required": True},
+        "values": {"required": True},
+    }
+
+    _attribute_map = {
+        "code": {"key": "code", "type": "str"},
+        "operation": {"key": "operation", "type": "str"},
+        "values": {"key": "values", "type": "[str]"},
+    }
+
+    def __init__(
+        self,
+        *,
+        code: str,
+        operation: Union[str, "_models.BusinessArtifactDefinitionFilterOperation"],
+        values: list[str],
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword code: What it filters by, as the search of business artifacts names it. Required.
+        :paramtype code: str
+        :keyword operation: Required. Known values are: "EQUAL", "LESS_THAN_OR_EQUAL_TO",
+         "GREATER_THAN_OR_EQUAL_TO", "BETWEEN", "CONTAINS", and "IN".
+        :paramtype operation: str or ~kuflow.rest.models.BusinessArtifactDefinitionFilterOperation
+        :keyword values: Required.
+        :paramtype values: list[str]
+        """
+        super().__init__(**kwargs)
+        self.code = code
+        self.operation = operation
+        self.values = values
+
+
+class BusinessArtifactDefinitionJsonDefinition(_serialization.Model):
+    """A form, with its parts as JSON.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar type: Required. Known values are: "FORMIO" and "JSON_FORMS".
+    :vartype type: str or ~kuflow.rest.models.BusinessArtifactDefinitionFormType
+    :ivar schema: Dictionary of :code:`<any>`. Required.
+    :vartype schema: dict[str, any]
+    :ivar ui_schema: Dictionary of :code:`<any>`.
+    :vartype ui_schema: dict[str, any]
+    :ivar sample_data: Dictionary of :code:`<any>`.
+    :vartype sample_data: dict[str, any]
+    :ivar i18_n: Dictionary of :code:`<any>`.
+    :vartype i18_n: dict[str, any]
+    :ivar template: A Handlebars template.
+    :vartype template: str
+    """
+
+    _validation = {
+        "type": {"required": True},
+        "schema": {"required": True},
+    }
+
+    _attribute_map = {
+        "type": {"key": "type", "type": "str"},
+        "schema": {"key": "schema", "type": "{object}"},
+        "ui_schema": {"key": "uiSchema", "type": "{object}"},
+        "sample_data": {"key": "sampleData", "type": "{object}"},
+        "i18_n": {"key": "i18n", "type": "{object}"},
+        "template": {"key": "template", "type": "str"},
+    }
+
+    def __init__(
+        self,
+        *,
+        type: Union[str, "_models.BusinessArtifactDefinitionFormType"],
+        schema: dict[str, Any],
+        ui_schema: Optional[dict[str, Any]] = None,
+        sample_data: Optional[dict[str, Any]] = None,
+        i18_n: Optional[dict[str, Any]] = None,
+        template: Optional[str] = None,
+        **kwargs: Any,
+    ) -> None:
+        """
+        :keyword type: Required. Known values are: "FORMIO" and "JSON_FORMS".
+        :paramtype type: str or ~kuflow.rest.models.BusinessArtifactDefinitionFormType
+        :keyword schema: Dictionary of :code:`<any>`. Required.
+        :paramtype schema: dict[str, any]
+        :keyword ui_schema: Dictionary of :code:`<any>`.
+        :paramtype ui_schema: dict[str, any]
+        :keyword sample_data: Dictionary of :code:`<any>`.
+        :paramtype sample_data: dict[str, any]
+        :keyword i18_n: Dictionary of :code:`<any>`.
+        :paramtype i18_n: dict[str, any]
+        :keyword template: A Handlebars template.
+        :paramtype template: str
+        """
+        super().__init__(**kwargs)
+        self.type = type
+        self.schema = schema
+        self.ui_schema = ui_schema
+        self.sample_data = sample_data
+        self.i18_n = i18_n
+        self.template = template
 
 
 class BusinessArtifactDefinitionRef(_serialization.Model):
@@ -1216,6 +2112,43 @@ class BusinessArtifactDefinitionRef(_serialization.Model):
         self.code = code
 
 
+class BusinessArtifactDefinitionSort(_serialization.Model):
+    """How its business artifacts are sorted by default.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar code: What they are sorted by: createdDate, lastModifiedDate, or value.\\ :code:`<code>`
+     for a field of its form. Required.
+    :vartype code: str
+    :ivar direction: Required. Known values are: "ASC" and "DESC".
+    :vartype direction: str or ~kuflow.rest.models.BusinessArtifactDefinitionSortDirection
+    """
+
+    _validation = {
+        "code": {"required": True},
+        "direction": {"required": True},
+    }
+
+    _attribute_map = {
+        "code": {"key": "code", "type": "str"},
+        "direction": {"key": "direction", "type": "str"},
+    }
+
+    def __init__(
+        self, *, code: str, direction: Union[str, "_models.BusinessArtifactDefinitionSortDirection"], **kwargs: Any
+    ) -> None:
+        """
+        :keyword code: What they are sorted by: createdDate, lastModifiedDate, or value.\\
+         :code:`<code>` for a field of its form. Required.
+        :paramtype code: str
+        :keyword direction: Required. Known values are: "ASC" and "DESC".
+        :paramtype direction: str or ~kuflow.rest.models.BusinessArtifactDefinitionSortDirection
+        """
+        super().__init__(**kwargs)
+        self.code = code
+        self.direction = direction
+
+
 class BusinessArtifactFeedItem(AbstractAudited):
     """An item of the activity feed of a Business Artifact Definition. The populated sub-field (\\
     ``thread``\\ , ``message``\\ ) is dictated by ``type``. ``createdBy`` is its author.
@@ -1237,6 +2170,8 @@ class BusinessArtifactFeedItem(AbstractAudited):
     :vartype type: str or ~kuflow.rest.models.BusinessArtifactFeedItemType
     :ivar tenant_id: Tenant ID. Required.
     :vartype tenant_id: str
+    :ivar application_ref: Required.
+    :vartype application_ref: ~kuflow.rest.models.ApplicationRef
     :ivar business_artifact_definition_ref: Required.
     :vartype business_artifact_definition_ref: ~kuflow.rest.models.BusinessArtifactDefinitionRef
     :ivar business_artifact_feed_item_thread_id: ID of the thread this message is in, if any.
@@ -1261,6 +2196,7 @@ class BusinessArtifactFeedItem(AbstractAudited):
         "id": {"required": True},
         "type": {"required": True},
         "tenant_id": {"required": True},
+        "application_ref": {"required": True},
         "business_artifact_definition_ref": {"required": True},
     }
 
@@ -1272,6 +2208,7 @@ class BusinessArtifactFeedItem(AbstractAudited):
         "id": {"key": "id", "type": "str"},
         "type": {"key": "type", "type": "str"},
         "tenant_id": {"key": "tenantId", "type": "str"},
+        "application_ref": {"key": "applicationRef", "type": "ApplicationRef"},
         "business_artifact_definition_ref": {
             "key": "businessArtifactDefinitionRef",
             "type": "BusinessArtifactDefinitionRef",
@@ -1291,6 +2228,7 @@ class BusinessArtifactFeedItem(AbstractAudited):
         id: str,  # pylint: disable=redefined-builtin
         type: Union[str, "_models.BusinessArtifactFeedItemType"],
         tenant_id: str,
+        application_ref: "_models.ApplicationRef",
         business_artifact_definition_ref: "_models.BusinessArtifactDefinitionRef",
         created_by: Optional[str] = None,
         created_at: Optional[datetime.datetime] = None,
@@ -1321,6 +2259,8 @@ class BusinessArtifactFeedItem(AbstractAudited):
         :paramtype type: str or ~kuflow.rest.models.BusinessArtifactFeedItemType
         :keyword tenant_id: Tenant ID. Required.
         :paramtype tenant_id: str
+        :keyword application_ref: Required.
+        :paramtype application_ref: ~kuflow.rest.models.ApplicationRef
         :keyword business_artifact_definition_ref: Required.
         :paramtype business_artifact_definition_ref: ~kuflow.rest.models.BusinessArtifactDefinitionRef
         :keyword business_artifact_feed_item_thread_id: ID of the thread this message is in, if any.
@@ -1350,6 +2290,7 @@ class BusinessArtifactFeedItem(AbstractAudited):
         self.id = id
         self.type = type
         self.tenant_id = tenant_id
+        self.application_ref = application_ref
         self.business_artifact_definition_ref = business_artifact_definition_ref
         self.business_artifact_feed_item_thread_id = business_artifact_feed_item_thread_id
         self.status = status
@@ -1361,9 +2302,11 @@ class BusinessArtifactFeedItem(AbstractAudited):
 
 
 class BusinessArtifactFeedItemCreateParams(_serialization.Model):
-    """Params to create a Business Artifact Feed Item. Either ``businessArtifactDefinitionId`` or
-    ``businessArtifactDefinitionCode`` (with ``tenantId``\\ ) must be provided. The populated
-    sub-field (\\ ``thread``\\ , ``message``\\ ) is dictated by ``type``.
+    """Params to create a Business Artifact Feed Item. Either ``businessArtifactDefinitionId``\\ , or
+    ``businessArtifactDefinitionCode`` with ``tenantId`` and ``applicationCode``\\ , must be
+    provided: a code is only unique in its application, and it is looked up in that one. With
+    ``businessArtifactDefinitionId``\\ , the other three are ignored. The populated sub-field (\\
+    ``thread``\\ , ``message``\\ ) is dictated by ``type``.
 
     All required parameters must be populated in order to send to server.
 
@@ -1376,6 +2319,8 @@ class BusinessArtifactFeedItemCreateParams(_serialization.Model):
     :vartype tenant_id: str
     :ivar business_artifact_definition_id:
     :vartype business_artifact_definition_id: str
+    :ivar application_code: The code of the application of the Business Artifact Definition.
+    :vartype application_code: str
     :ivar business_artifact_definition_code:
     :vartype business_artifact_definition_code: str
     :ivar business_artifact_feed_item_thread_id: ID of the thread in which the message is created;
@@ -1404,6 +2349,7 @@ class BusinessArtifactFeedItemCreateParams(_serialization.Model):
         "type": {"key": "type", "type": "str"},
         "tenant_id": {"key": "tenantId", "type": "str"},
         "business_artifact_definition_id": {"key": "businessArtifactDefinitionId", "type": "str"},
+        "application_code": {"key": "applicationCode", "type": "str"},
         "business_artifact_definition_code": {"key": "businessArtifactDefinitionCode", "type": "str"},
         "business_artifact_feed_item_thread_id": {"key": "businessArtifactFeedItemThreadId", "type": "str"},
         "status": {"key": "status", "type": "str"},
@@ -1419,6 +2365,7 @@ class BusinessArtifactFeedItemCreateParams(_serialization.Model):
         id: Optional[str] = None,  # pylint: disable=redefined-builtin
         tenant_id: Optional[str] = None,
         business_artifact_definition_id: Optional[str] = None,
+        application_code: Optional[str] = None,
         business_artifact_definition_code: Optional[str] = None,
         business_artifact_feed_item_thread_id: Optional[str] = None,
         status: Optional[Union[str, "_models.BusinessArtifactFeedItemStatus"]] = None,
@@ -1437,6 +2384,8 @@ class BusinessArtifactFeedItemCreateParams(_serialization.Model):
         :paramtype tenant_id: str
         :keyword business_artifact_definition_id:
         :paramtype business_artifact_definition_id: str
+        :keyword application_code: The code of the application of the Business Artifact Definition.
+        :paramtype application_code: str
         :keyword business_artifact_definition_code:
         :paramtype business_artifact_definition_code: str
         :keyword business_artifact_feed_item_thread_id: ID of the thread in which the message is
@@ -1461,6 +2410,7 @@ class BusinessArtifactFeedItemCreateParams(_serialization.Model):
         self.type = type
         self.tenant_id = tenant_id
         self.business_artifact_definition_id = business_artifact_definition_id
+        self.application_code = application_code
         self.business_artifact_definition_code = business_artifact_definition_code
         self.business_artifact_feed_item_thread_id = business_artifact_feed_item_thread_id
         self.status = status
@@ -1701,32 +2651,6 @@ class BusinessArtifactFeedItemUpdateParams(_serialization.Model):
         self.message = message
 
 
-class Page(_serialization.Model):
-    """Page.
-
-    All required parameters must be populated in order to send to server.
-
-    :ivar metadata: Required.
-    :vartype metadata: ~kuflow.rest.models.PageMetadata
-    """
-
-    _validation = {
-        "metadata": {"required": True},
-    }
-
-    _attribute_map = {
-        "metadata": {"key": "metadata", "type": "PageMetadata"},
-    }
-
-    def __init__(self, *, metadata: "_models.PageMetadata", **kwargs: Any) -> None:
-        """
-        :keyword metadata: Required.
-        :paramtype metadata: ~kuflow.rest.models.PageMetadata
-        """
-        super().__init__(**kwargs)
-        self.metadata = metadata
-
-
 class BusinessArtifactPage(Page):
     """BusinessArtifactPage.
 
@@ -1784,6 +2708,8 @@ class BusinessArtifactPageItem(AbstractDeleted):
     :vartype uri: str
     :ivar tenant_id: Tenant ID. Required.
     :vartype tenant_id: str
+    :ivar application_ref: Required.
+    :vartype application_ref: ~kuflow.rest.models.ApplicationRef
     :ivar business_artifact_definition_ref: Required.
     :vartype business_artifact_definition_ref: ~kuflow.rest.models.BusinessArtifactDefinitionRef
     """
@@ -1791,6 +2717,7 @@ class BusinessArtifactPageItem(AbstractDeleted):
     _validation = {
         "id": {"required": True},
         "tenant_id": {"required": True},
+        "application_ref": {"required": True},
         "business_artifact_definition_ref": {"required": True},
     }
 
@@ -1804,6 +2731,7 @@ class BusinessArtifactPageItem(AbstractDeleted):
         "id": {"key": "id", "type": "str"},
         "uri": {"key": "uri", "type": "str"},
         "tenant_id": {"key": "tenantId", "type": "str"},
+        "application_ref": {"key": "applicationRef", "type": "ApplicationRef"},
         "business_artifact_definition_ref": {
             "key": "businessArtifactDefinitionRef",
             "type": "BusinessArtifactDefinitionRef",
@@ -1815,6 +2743,7 @@ class BusinessArtifactPageItem(AbstractDeleted):
         *,
         id: str,  # pylint: disable=redefined-builtin
         tenant_id: str,
+        application_ref: "_models.ApplicationRef",
         business_artifact_definition_ref: "_models.BusinessArtifactDefinitionRef",
         created_by: Optional[str] = None,
         created_at: Optional[datetime.datetime] = None,
@@ -1844,6 +2773,8 @@ class BusinessArtifactPageItem(AbstractDeleted):
         :paramtype uri: str
         :keyword tenant_id: Tenant ID. Required.
         :paramtype tenant_id: str
+        :keyword application_ref: Required.
+        :paramtype application_ref: ~kuflow.rest.models.ApplicationRef
         :keyword business_artifact_definition_ref: Required.
         :paramtype business_artifact_definition_ref: ~kuflow.rest.models.BusinessArtifactDefinitionRef
         """
@@ -1859,6 +2790,7 @@ class BusinessArtifactPageItem(AbstractDeleted):
         self.id = id
         self.uri = uri
         self.tenant_id = tenant_id
+        self.application_ref = application_ref
         self.business_artifact_definition_ref = business_artifact_definition_ref
 
 

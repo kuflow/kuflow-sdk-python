@@ -431,6 +431,14 @@ def validate_business_artifact_create_request(
             non_retryable=True,
         )
 
+    # A code is only unique in its application
+    if request.business_artifact_definition_code and not request.application_code:
+        raise ApplicationError(
+            "'application_code' is required when using 'business_artifact_definition_code'",
+            type=KuFlowFailureType.ACTIVITIES_VALIDATION_FAILURE,
+            non_retryable=True,
+        )
+
 
 def validate_business_artifact_retrieve_request(
     request: models_temporal.BusinessArtifactRetrieveRequest,
@@ -607,6 +615,14 @@ def validate_business_artifact_feed_item_create_request(
     if request.business_artifact_definition_code and not request.tenant_id:
         raise ApplicationError(
             "'tenant_id' is required when using 'business_artifact_definition_code'",
+            type=KuFlowFailureType.ACTIVITIES_VALIDATION_FAILURE,
+            non_retryable=True,
+        )
+
+    # A code is only unique in its application
+    if request.business_artifact_definition_code and not request.application_code:
+        raise ApplicationError(
+            "'application_code' is required when using 'business_artifact_definition_code'",
             type=KuFlowFailureType.ACTIVITIES_VALIDATION_FAILURE,
             non_retryable=True,
         )

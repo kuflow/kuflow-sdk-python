@@ -103,6 +103,7 @@ class BusinessArtifactOperations:
         page: int = 0,
         sort: Optional[list[str]] = None,
         tenant_id: Optional[list[str]] = None,
+        application_code: Optional[list[str]] = None,
         business_artifact_definition_id: Optional[list[str]] = None,
         business_artifact_definition_code: Optional[list[str]] = None,
         value: Optional[list[str]] = None,
@@ -128,17 +129,27 @@ class BusinessArtifactOperations:
         :paramtype sort: list[str]
         :keyword tenant_id: Filter by tenantId. Default value is None.
         :paramtype tenant_id: list[str]
+        :keyword application_code: Filter by application codes. Default value is None.
+        :paramtype application_code: list[str]
         :keyword business_artifact_definition_id: Filter by an array of business artifact definition
          ids. Default value is None.
         :paramtype business_artifact_definition_id: list[str]
         :keyword business_artifact_definition_code: Filter by an array of business artifact definition
-         codes. Default value is None.
+         codes. A code is only unique in its application: with
+         ``applicationCode``\\ , only the definitions of those applications match. Default value is
+         None.
         :paramtype business_artifact_definition_code: list[str]
         :keyword value: Filter by indexed field values. Each value is an expression with the format
          ``fieldCode operation value1 value2...`` (space-separated).
 
          Supported operations: ``eq``\\ , ``le``\\ , ``ge``\\ , ``between``\\ , ``contains``\\ ,
-         ``in``. Default value is None.
+         ``in``.
+
+         It needs exactly one Business Artifact Definition: one ``businessArtifactDefinitionId``\\ , or
+         one
+         ``businessArtifactDefinitionCode`` that names only one definition. When several applications
+         use that code,
+         ``applicationCode`` says which. Default value is None.
         :paramtype value: list[str]
         :keyword deleted: Soft-deleted Business Artifacts filtering mode; when omitted, ``EXCLUDE``
          applies. With ``INCLUDE`` or ``ONLY``\\ ,
@@ -147,10 +158,10 @@ class BusinessArtifactOperations:
          returned when the request identifies exactly one Business Artifact Definition — by exactly one
          ``businessArtifactDefinitionId``\\ , or by exactly one ``businessArtifactDefinitionCode``
          together with exactly one
-         ``tenantId`` (codes are unique per tenant) — and the credentials can archive or supervise its
-         Business
-         Artifacts; otherwise they are silently left out. Known values are: "EXCLUDE", "INCLUDE", and
-         "ONLY". Default value is None.
+         ``tenantId`` and exactly one ``applicationCode`` (a code is only unique in its application) —
+         and the
+         credentials can archive or supervise its Business Artifacts; otherwise they are silently left
+         out. Known values are: "EXCLUDE", "INCLUDE", and "ONLY". Default value is None.
         :paramtype deleted: str or ~kuflow.rest.models.DeletedQueryParam
         :return: BusinessArtifactPage
         :rtype: ~kuflow.rest.models.BusinessArtifactPage
@@ -174,6 +185,7 @@ class BusinessArtifactOperations:
             page=page,
             sort=sort,
             tenant_id=tenant_id,
+            application_code=application_code,
             business_artifact_definition_id=business_artifact_definition_id,
             business_artifact_definition_code=business_artifact_definition_code,
             value=value,

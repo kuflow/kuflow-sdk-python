@@ -34,6 +34,15 @@ from enum import Enum
 from azure.core import CaseInsensitiveEnumMeta
 
 
+class ApplicationRbacPrincipalType(str, Enum, metaclass=CaseInsensitiveEnumMeta):
+    """ApplicationRbacPrincipalType."""
+
+    TENANT_USER = "TENANT_USER"
+    GROUP = "GROUP"
+    API_KEY = "API_KEY"
+    EXPRESSION = "EXPRESSION"
+
+
 class AuthenticationType(str, Enum, metaclass=CaseInsensitiveEnumMeta):
     """AuthenticationType."""
 
@@ -57,6 +66,54 @@ class BusinessArtifactActionType(str, Enum, metaclass=CaseInsensitiveEnumMeta):
     START_PROCESS = "START_PROCESS"
     DOWNLOADABLE = "DOWNLOADABLE"
     CREATE_BUSINESS_ARTIFACT = "CREATE_BUSINESS_ARTIFACT"
+
+
+class BusinessArtifactDefinitionActionBatchExecutionMode(  # pylint: disable=name-too-long
+    str, Enum, metaclass=CaseInsensitiveEnumMeta
+):
+    """How a BATCH action runs: PER_ARTIFACT, once for each business artifact, or BULK, once for all."""
+
+    PER_ARTIFACT = "PER_ARTIFACT"
+    BULK = "BULK"
+
+
+class BusinessArtifactDefinitionActionExecutionType(  # pylint: disable=name-too-long
+    str, Enum, metaclass=CaseInsensitiveEnumMeta
+):
+    """How an action runs: INDIVIDUAL on one business artifact, BATCH on several at once, and GENERIC
+    on none.
+    """
+
+    INDIVIDUAL = "INDIVIDUAL"
+    BATCH = "BATCH"
+    GENERIC = "GENERIC"
+
+
+class BusinessArtifactDefinitionFilterOperation(  # pylint: disable=name-too-long
+    str, Enum, metaclass=CaseInsensitiveEnumMeta
+):
+    """BusinessArtifactDefinitionFilterOperation."""
+
+    EQUAL = "EQUAL"
+    LESS_THAN_OR_EQUAL_TO = "LESS_THAN_OR_EQUAL_TO"
+    GREATER_THAN_OR_EQUAL_TO = "GREATER_THAN_OR_EQUAL_TO"
+    BETWEEN = "BETWEEN"
+    CONTAINS = "CONTAINS"
+    IN = "IN"
+
+
+class BusinessArtifactDefinitionFormType(str, Enum, metaclass=CaseInsensitiveEnumMeta):
+    """BusinessArtifactDefinitionFormType."""
+
+    FORMIO = "FORMIO"
+    JSON_FORMS = "JSON_FORMS"
+
+
+class BusinessArtifactDefinitionSortDirection(str, Enum, metaclass=CaseInsensitiveEnumMeta):
+    """BusinessArtifactDefinitionSortDirection."""
+
+    ASC = "ASC"
+    DESC = "DESC"
 
 
 class BusinessArtifactFeedItemMessageLevel(str, Enum, metaclass=CaseInsensitiveEnumMeta):
