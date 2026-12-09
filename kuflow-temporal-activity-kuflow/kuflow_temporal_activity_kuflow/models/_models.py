@@ -1016,6 +1016,7 @@ class BusinessArtifactFindRequest(serialization.Model):
         "business_artifact_definition_codes": {"key": "businessArtifactDefinitionCodes", "type": "[str]"},
         "values": {"key": "values", "type": "[str]"},
         "deleted": {"key": "deleted", "type": "DeletedQueryParam"},
+        "application_codes": {"key": "applicationCodes", "type": "[str]"},
     }
 
     def __init__(
@@ -1028,6 +1029,7 @@ class BusinessArtifactFindRequest(serialization.Model):
         business_artifact_definition_codes: Optional[list[str]] = None,
         values: Optional[list[str]] = None,
         deleted: Optional[Union[str, models_rest.DeletedQueryParam]] = None,
+        application_codes: Optional[list[str]] = None,
         **kwargs: Any,
     ) -> None:
         """
@@ -1037,10 +1039,15 @@ class BusinessArtifactFindRequest(serialization.Model):
             sorts: Sorting criteria in the format: property{,asc|desc}. Example: createdAt,desc
             tenant_ids: Filter business artifacts by tenant identifiers
             business_artifact_definition_ids: Filter by an array of business artifact definition ids
-            business_artifact_definition_codes: Filter by an array of business artifact definition codes
+            business_artifact_definition_codes: Filter by an array of business artifact definition codes. A code
+                is only unique in its application: with application_codes, only the definitions of those applications
+                match
             values: Filter by an array of values
             deleted: Deleted Business Artifacts filtering mode; when omitted, EXCLUDE applies. With INCLUDE or ONLY,
-                deleted Business Artifacts are returned with their deleted_at and deleted_by fields set
+                deleted Business Artifacts are returned with their deleted_at and deleted_by fields set. INCLUDE and
+                ONLY need exactly one Business Artifact Definition: one business_artifact_definition_id, or one
+                business_artifact_definition_code with one tenant_id and one application_code
+            application_codes: Filter by an array of application codes
         """
         super().__init__(**kwargs)
         self.page = page
@@ -1051,6 +1058,7 @@ class BusinessArtifactFindRequest(serialization.Model):
         self.business_artifact_definition_codes = business_artifact_definition_codes
         self.values = values
         self.deleted = deleted
+        self.application_codes = application_codes
 
 
 class BusinessArtifactFindResponse(serialization.Model):
@@ -1074,6 +1082,7 @@ class BusinessArtifactCreateRequest(serialization.Model):
         "tenant_id": {"key": "tenantId", "type": "str"},
         "business_artifact_definition_code": {"key": "businessArtifactDefinitionCode", "type": "str"},
         "data": {"key": "data", "type": "JsonValue"},
+        "application_code": {"key": "applicationCode", "type": "str"},
     }
 
     def __init__(
@@ -1083,6 +1092,7 @@ class BusinessArtifactCreateRequest(serialization.Model):
         tenant_id: Optional[str] = None,
         business_artifact_definition_code: Optional[str] = None,
         data: Optional[models_rest.JsonValue] = None,
+        application_code: Optional[str] = None,
         **kwargs: Any,
     ) -> None:
         """
@@ -1091,11 +1101,13 @@ class BusinessArtifactCreateRequest(serialization.Model):
             business_artifact_definition_id: Business artifact definition id. Only one of
                                              business_artifact_definition_id or
                                              business_artifact_definition_code is allowed
-            tenant_id: Tenant id
+            tenant_id: Tenant id. Required when using business_artifact_definition_code
             business_artifact_definition_code: Business artifact definition code. Only one of
                                                business_artifact_definition_id or
                                                business_artifact_definition_code is allowed
             data: Json value
+            application_code: Code of the application of the business artifact definition. Required when using
+                              business_artifact_definition_code: a code is only unique in its application
         """
         super().__init__(**kwargs)
         self.id = id
@@ -1103,6 +1115,7 @@ class BusinessArtifactCreateRequest(serialization.Model):
         self.tenant_id = tenant_id
         self.business_artifact_definition_code = business_artifact_definition_code
         self.data = data
+        self.application_code = application_code
 
 
 class BusinessArtifactCreateResponse(serialization.Model):
@@ -1438,6 +1451,7 @@ class BusinessArtifactFeedItemCreateRequest(serialization.Model):
         "progress": {"key": "progress", "type": "BusinessArtifactFeedItemProgress"},
         "thread": {"key": "thread", "type": "BusinessArtifactFeedItemThreadParams"},
         "message": {"key": "message", "type": "BusinessArtifactFeedItemMessageParams"},
+        "application_code": {"key": "applicationCode", "type": "str"},
     }
 
     def __init__(
@@ -1452,6 +1466,7 @@ class BusinessArtifactFeedItemCreateRequest(serialization.Model):
         progress: Optional[models_rest.BusinessArtifactFeedItemProgress] = None,
         thread: Optional[models_rest.BusinessArtifactFeedItemThreadParams] = None,
         message: Optional[models_rest.BusinessArtifactFeedItemMessageParams] = None,
+        application_code: Optional[str] = None,
         **kwargs: Any,
     ) -> None:
         """
@@ -1473,6 +1488,8 @@ class BusinessArtifactFeedItemCreateRequest(serialization.Model):
             progress: Progress of the item
             thread: Thread details, for THREAD items
             message: Message details, for MESSAGE items
+            application_code: Code of the application of the Business Artifact Definition. Required when using
+                              business_artifact_definition_code: a code is only unique in its application
         """
         super().__init__(**kwargs)
         self.id = id
@@ -1485,6 +1502,7 @@ class BusinessArtifactFeedItemCreateRequest(serialization.Model):
         self.progress = progress
         self.thread = thread
         self.message = message
+        self.application_code = application_code
 
 
 class BusinessArtifactFeedItemCreateResponse(serialization.Model):

@@ -548,6 +548,7 @@ class KuFlowActivities:
                 page=request.page,
                 sort=request.sorts,
                 tenant_id=request.tenant_ids,
+                application_code=request.application_codes,
                 business_artifact_definition_id=request.business_artifact_definition_ids,
                 business_artifact_definition_code=request.business_artifact_definition_codes,
                 value=request.values,
@@ -570,6 +571,7 @@ class KuFlowActivities:
                 id=request.id,
                 business_artifact_definition_id=request.business_artifact_definition_id,
                 tenant_id=request.tenant_id,
+                application_code=request.application_code,
                 business_artifact_definition_code=request.business_artifact_definition_code,
                 data=request.data,
             )
@@ -779,6 +781,7 @@ class KuFlowActivities:
                 id=request.id,
                 type=request.type,
                 tenant_id=request.tenant_id,
+                application_code=request.application_code,
                 business_artifact_definition_id=request.business_artifact_definition_id,
                 business_artifact_definition_code=request.business_artifact_definition_code,
                 business_artifact_feed_item_thread_id=request.business_artifact_feed_item_thread_id,

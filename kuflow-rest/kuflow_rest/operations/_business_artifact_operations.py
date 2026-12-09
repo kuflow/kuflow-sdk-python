@@ -53,6 +53,7 @@ class BusinessArtifactOperations:
         business_artifact_definition_code: Optional[Union[str, list[str]]] = None,
         value: Optional[Union[str, list[str]]] = None,
         deleted: Optional[Union[str, _models.DeletedQueryParam]] = None,
+        application_code: Optional[Union[str, list[str]]] = None,
         **kwargs: Any,
     ) -> _models.BusinessArtifactPage:
         """Find all accessible Business Artifacts.
@@ -75,15 +76,22 @@ class BusinessArtifactOperations:
         :keyword business_artifact_definition_id: Filter by an array of business artifact definition ids.
                                                   Default value is None.
         :type business_artifact_definition_id: Optional[Union[str, List[str]]]
-        :keyword business_artifact_definition_code: Filter by an array of business artifact definition codes.
+        :keyword business_artifact_definition_code: Filter by an array of business artifact definition codes. A code
+                                                    is only unique in its application: with ``application_code``,
+                                                    only the definitions of those applications match.
                                                     Default value is None.
         :type business_artifact_definition_code: Optional[Union[str, List[str]]]
         :keyword value: Filter by an array of values. Default value is None.
         :type value: Optional[Union[str, List[str]]]
         :keyword deleted: Deleted Business Artifacts filtering mode; when omitted, ``EXCLUDE`` applies. With
                           ``INCLUDE`` or ``ONLY``, deleted Business Artifacts are returned with their ``deleted_at``
-                          and ``deleted_by`` fields set. Default value is None.
+                          and ``deleted_by`` fields set. ``INCLUDE`` and ``ONLY`` need exactly one Business Artifact
+                          Definition: one ``business_artifact_definition_id``, or one
+                          ``business_artifact_definition_code`` with one ``tenant_id`` and one ``application_code``.
+                          Default value is None.
         :type deleted: Optional[Union[str, ~kuflow.rest.models.DeletedQueryParam]]
+        :keyword application_code: Filter by an array of application codes. Default value is None.
+        :type application_code: Optional[Union[str, List[str]]]
         :return: BusinessArtifactPage
         :rtype: ~kuflow.rest.models.BusinessArtifactPage
         :raises ~azure.core.exceptions.HttpResponseError:
@@ -103,11 +111,15 @@ class BusinessArtifactOperations:
         if value is not None and isinstance(value, str):
             value = [value]
 
+        if application_code is not None and isinstance(application_code, str):
+            application_code = [application_code]
+
         return self._kuflow_client.business_artifact.find_business_artifacts(
             size=size,
             page=page,
             sort=sort,
             tenant_id=tenant_id,
+            application_code=application_code,
             business_artifact_definition_id=business_artifact_definition_id,
             business_artifact_definition_code=business_artifact_definition_code,
             value=value,

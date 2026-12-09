@@ -104,6 +104,7 @@ CASES = [
         lambda o: o.find_business_artifacts(
             sort="createdAt,desc",
             tenant_id=TENANT_ID,
+            application_code="APP",
             business_artifact_definition_id=ID,
             business_artifact_definition_code="CODE",
             value="FIELD eq 1",
@@ -116,6 +117,7 @@ CASES = [
             "page": ["0"],
             "sort": ["createdAt,desc"],
             "tenantId": [TENANT_ID],
+            "applicationCode": ["APP"],
             "businessArtifactDefinitionId": [ID],
             "businessArtifactDefinitionCode": ["CODE"],
             "value": ["FIELD eq 1"],

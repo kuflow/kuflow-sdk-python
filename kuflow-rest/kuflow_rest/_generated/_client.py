@@ -42,6 +42,7 @@ from . import models as _models
 from ._configuration import KuFlowRestClientConfiguration
 from ._utils.serialization import Deserializer, Serializer
 from .operations import (
+    ApplicationOperations,
     AuthenticationOperations,
     BusinessArtifactOperations,
     DocumentOperations,
@@ -158,6 +159,8 @@ class KuFlowRestClient:  # pylint: disable=client-accepts-api-version-keyword,to
     :vartype process: kuflow.rest.operations.ProcessOperations
     :ivar process_item: ProcessItemOperations operations
     :vartype process_item: kuflow.rest.operations.ProcessItemOperations
+    :ivar application: ApplicationOperations operations
+    :vartype application: kuflow.rest.operations.ApplicationOperations
     :ivar business_artifact: BusinessArtifactOperations operations
     :vartype business_artifact: kuflow.rest.operations.BusinessArtifactOperations
     :ivar document: DocumentOperations operations
@@ -211,6 +214,7 @@ class KuFlowRestClient:  # pylint: disable=client-accepts-api-version-keyword,to
         )
         self.process = ProcessOperations(self._client, self._config, self._serialize, self._deserialize)
         self.process_item = ProcessItemOperations(self._client, self._config, self._serialize, self._deserialize)
+        self.application = ApplicationOperations(self._client, self._config, self._serialize, self._deserialize)
         self.business_artifact = BusinessArtifactOperations(
             self._client, self._config, self._serialize, self._deserialize
         )
