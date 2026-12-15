@@ -3457,7 +3457,7 @@ class Process(AbstractDeleted):
     :ivar state: Process state. Required. Known values are: "RUNNING", "COMPLETED", and
      "CANCELLED".
     :vartype state: str or ~kuflow.rest.models.ProcessState
-    :ivar process_definition_ref:
+    :ivar process_definition_ref: Required.
     :vartype process_definition_ref: ~kuflow.rest.models.ProcessDefinitionRef
     :ivar metadata: Json value.
     :vartype metadata: ~kuflow.rest.models.JsonValue
@@ -3465,7 +3465,7 @@ class Process(AbstractDeleted):
     :vartype entity: ~kuflow.rest.models.JsonValue
     :ivar process_related:
     :vartype process_related: ~kuflow.rest.models.ProcessRelated
-    :ivar initiator_id: Process initiator id, Principal ID.
+    :ivar initiator_id: Process initiator id, Principal ID. Required.
     :vartype initiator_id: str
     :ivar tenant_id: Tenant ID. Required.
     :vartype tenant_id: str
@@ -3474,6 +3474,8 @@ class Process(AbstractDeleted):
     _validation = {
         "id": {"required": True},
         "state": {"required": True},
+        "process_definition_ref": {"required": True},
+        "initiator_id": {"required": True},
         "tenant_id": {"required": True},
     }
 
@@ -3500,6 +3502,8 @@ class Process(AbstractDeleted):
         *,
         id: str,  # pylint: disable=redefined-builtin
         state: Union[str, "_models.ProcessState"],
+        process_definition_ref: "_models.ProcessDefinitionRef",
+        initiator_id: str,
         tenant_id: str,
         created_by: Optional[str] = None,
         created_at: Optional[datetime.datetime] = None,
@@ -3508,11 +3512,9 @@ class Process(AbstractDeleted):
         deleted_by: Optional[str] = None,
         deleted_at: Optional[datetime.datetime] = None,
         uri: Optional[str] = None,
-        process_definition_ref: Optional["_models.ProcessDefinitionRef"] = None,
         metadata: Optional["_models.JsonValue"] = None,
         entity: Optional["_models.JsonValue"] = None,
         process_related: Optional["_models.ProcessRelated"] = None,
-        initiator_id: Optional[str] = None,
         **kwargs: Any,
     ) -> None:
         """
@@ -3535,7 +3537,7 @@ class Process(AbstractDeleted):
         :keyword state: Process state. Required. Known values are: "RUNNING", "COMPLETED", and
          "CANCELLED".
         :paramtype state: str or ~kuflow.rest.models.ProcessState
-        :keyword process_definition_ref:
+        :keyword process_definition_ref: Required.
         :paramtype process_definition_ref: ~kuflow.rest.models.ProcessDefinitionRef
         :keyword metadata: Json value.
         :paramtype metadata: ~kuflow.rest.models.JsonValue
@@ -3543,7 +3545,7 @@ class Process(AbstractDeleted):
         :paramtype entity: ~kuflow.rest.models.JsonValue
         :keyword process_related:
         :paramtype process_related: ~kuflow.rest.models.ProcessRelated
-        :keyword initiator_id: Process initiator id, Principal ID.
+        :keyword initiator_id: Process initiator id, Principal ID. Required.
         :paramtype initiator_id: str
         :keyword tenant_id: Tenant ID. Required.
         :paramtype tenant_id: str
@@ -5762,6 +5764,38 @@ class ProcessItemDefinition(_serialization.Model):
     :vartype rbac_entries: list[~kuflow.rest.models.ProcessDefinitionRbacEntry]
     :ivar task: What only a task has.
     :vartype task: ~kuflow.rest.models.ProcessItemDefinitionTask
+    :ivar hooks: Activities of a worker of the organization that a task calls at a given moment,
+     and waits for. Only a task has them. They belong to the task, not to a version of the Process
+     Definition: every version has the same ones, and processes already started call them as they
+     are now. So ``updateProcessDefinition`` changes them only while the draft is the only version
+     that has the task. ``processItemTaskPreComplete`` is called when the task is completed, before
+     it is, whoever completes it: a user, an application or a robot. The activity receives:
+
+     * ``processId`` and ``processItemId``\\ ;
+     * ``processDefinitionRef`` and ``processItemDefinitionRef``\\ : the definitions and the
+       versions that the process and
+     the task run, so that a worker can tell apart the forms of the versions still running;
+     * `completedBy`: the principal that completes the task (`id` and `type`: ``USER``\\ ,
+       ``APPLICATION`` or ``SYSTEM``\\ );
+     * ``data``\\ : the data of the task, already valid for its form.
+
+     It answers:
+
+     * ``result``\\ : ``OK`` lets the task be completed; ``OK_AND_UPDATE`` completes it with
+       the ``data`` of the answer, which
+     has to be valid for the form of the task, read only fields included; ``REJECTED`` keeps
+     the task as it is, and
+     needs one ``ERROR`` message at least;
+     * ``messages``\\ : each with a ``level`` (\\ ``INFO``\\ , ``WARN`` or ``ERROR``\\ ), a
+       ``message``\\ , and an optional ``path``\\ , the JSON
+     Pointer (RFC 6901) of a field in the data of the task, e.g. ``/items/2/amount``\\ ; in a
+     key, ``~1`` stands for ``/``
+     and ``~0`` for ``~``. ``ERROR`` messages only go with ``REJECTED``.
+
+     When the task is completed, the messages are added to its log. An answer that breaks these
+     rules is a failure
+     of the hook: see ``completeProcessItemTask``.
+    :vartype hooks: ~kuflow.rest.models.ProcessItemDefinitionHooks
     """
 
     _validation = {
@@ -5781,6 +5815,7 @@ class ProcessItemDefinition(_serialization.Model):
         "notifications": {"key": "notifications", "type": "ProcessItemDefinitionNotifications"},
         "rbac_entries": {"key": "rbacEntries", "type": "[ProcessDefinitionRbacEntry]"},
         "task": {"key": "task", "type": "ProcessItemDefinitionTask"},
+        "hooks": {"key": "hooks", "type": "ProcessItemDefinitionHooks"},
     }
 
     def __init__(
@@ -5794,6 +5829,7 @@ class ProcessItemDefinition(_serialization.Model):
         description: Optional[str] = None,
         notifications: Optional["_models.ProcessItemDefinitionNotifications"] = None,
         task: Optional["_models.ProcessItemDefinitionTask"] = None,
+        hooks: Optional["_models.ProcessItemDefinitionHooks"] = None,
         **kwargs: Any,
     ) -> None:
         """
@@ -5814,6 +5850,38 @@ class ProcessItemDefinition(_serialization.Model):
         :paramtype rbac_entries: list[~kuflow.rest.models.ProcessDefinitionRbacEntry]
         :keyword task: What only a task has.
         :paramtype task: ~kuflow.rest.models.ProcessItemDefinitionTask
+        :keyword hooks: Activities of a worker of the organization that a task calls at a given moment,
+          and waits for. Only a task has them. They belong to the task, not to a version of the Process
+          Definition: every version has the same ones, and processes already started call them as they
+          are now. So ``updateProcessDefinition`` changes them only while the draft is the only version
+          that has the task. ``processItemTaskPreComplete`` is called when the task is completed, before
+          it is, whoever completes it: a user, an application or a robot. The activity receives:
+
+          * ``processId`` and ``processItemId``\\ ;
+          * ``processDefinitionRef`` and ``processItemDefinitionRef``\\ : the definitions and
+            the versions that the process and
+          the task run, so that a worker can tell apart the forms of the versions still running;
+          * `completedBy`: the principal that completes the task (`id` and `type`: ``USER``\\ ,
+            ``APPLICATION`` or ``SYSTEM``\\ );
+          * ``data``\\ : the data of the task, already valid for its form.
+
+          It answers:
+
+          * ``result``\\ : ``OK`` lets the task be completed; ``OK_AND_UPDATE`` completes it
+            with the ``data`` of the answer, which
+          has to be valid for the form of the task, read only fields included; ``REJECTED``
+          keeps the task as it is, and
+          needs one ``ERROR`` message at least;
+          * ``messages``\\ : each with a ``level`` (\\ ``INFO``\\ , ``WARN`` or ``ERROR``\\ ), a
+            ``message``\\ , and an optional ``path``\\ , the JSON
+          Pointer (RFC 6901) of a field in the data of the task, e.g. ``/items/2/amount``\\ ; in
+          a key, ``~1`` stands for ``/``
+          and ``~0`` for ``~``. ``ERROR`` messages only go with ``REJECTED``.
+
+          When the task is completed, the messages are added to its log. An answer that breaks
+          these rules is a failure
+          of the hook: see ``completeProcessItemTask``.
+        :paramtype hooks: ~kuflow.rest.models.ProcessItemDefinitionHooks
         """
         super().__init__(**kwargs)
         self.id = id
@@ -5824,6 +5892,101 @@ class ProcessItemDefinition(_serialization.Model):
         self.notifications = notifications
         self.rbac_entries = rbac_entries
         self.task = task
+        self.hooks = hooks
+
+
+class ProcessItemDefinitionHook(_serialization.Model):
+    """A Temporal activity of a worker of the organization.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar activity_name: The name of the activity, of 1 to 255 characters. Required.
+    :vartype activity_name: str
+    :ivar activity_task_queue: The task queue that the worker polls, of 1 to 255 characters. The
+     ones that KuFlow uses are not allowed. Required.
+    :vartype activity_task_queue: str
+    """
+
+    _validation = {
+        "activity_name": {"required": True, "max_length": 255, "min_length": 1},
+        "activity_task_queue": {"required": True, "max_length": 255, "min_length": 1},
+    }
+
+    _attribute_map = {
+        "activity_name": {"key": "activityName", "type": "str"},
+        "activity_task_queue": {"key": "activityTaskQueue", "type": "str"},
+    }
+
+    def __init__(self, *, activity_name: str, activity_task_queue: str, **kwargs: Any) -> None:
+        """
+        :keyword activity_name: The name of the activity, of 1 to 255 characters. Required.
+        :paramtype activity_name: str
+        :keyword activity_task_queue: The task queue that the worker polls, of 1 to 255 characters. The
+         ones that KuFlow uses are not allowed. Required.
+        :paramtype activity_task_queue: str
+        """
+        super().__init__(**kwargs)
+        self.activity_name = activity_name
+        self.activity_task_queue = activity_task_queue
+
+
+class ProcessItemDefinitionHooks(_serialization.Model):
+    """Activities of a worker of the organization that a task calls at a given moment, and waits for.
+    Only a task has
+    them. They belong to the task, not to a version of the Process Definition: every version has
+    the same ones, and
+    processes already started call them as they are now. So ``updateProcessDefinition`` changes
+    them only while the
+    draft is the only version that has the task.
+
+    ``processItemTaskPreComplete`` is called when the task is completed, before it is, whoever
+    completes it: a user,
+    an application or a robot. The activity receives:
+
+
+    * ``processId`` and ``processItemId``\\ ;
+    * ``processDefinitionRef`` and ``processItemDefinitionRef``\\ : the definitions and the
+    versions that the process and
+      the task run, so that a worker can tell apart the forms of the versions still running;
+    * `completedBy`: the principal that completes the task (`id` and `type`: ``USER``\\ ,
+    ``APPLICATION`` or ``SYSTEM``\\ );
+    * ``data``\\ : the data of the task, already valid for its form.
+
+    It answers:
+
+
+    * ``result``\\ : ``OK`` lets the task be completed; ``OK_AND_UPDATE`` completes it with the
+    ``data`` of the answer, which
+      has to be valid for the form of the task, read only fields included; ``REJECTED`` keeps the
+    task as it is, and
+      needs one ``ERROR`` message at least;
+    * ``messages``\\ : each with a ``level`` (\\ ``INFO``\\ , ``WARN`` or ``ERROR``\\ ), a
+    ``message``\\ , and an optional ``path``\\ , the JSON
+      Pointer (RFC 6901) of a field in the data of the task, e.g. ``/items/2/amount``\\ ; in a key,
+    ``~1`` stands for ``/``
+      and ``~0`` for ``~``. ``ERROR`` messages only go with ``REJECTED``.
+
+    When the task is completed, the messages are added to its log. An answer that breaks these
+    rules is a failure
+    of the hook: see ``completeProcessItemTask``.
+
+    :ivar process_item_task_pre_complete: A Temporal activity of a worker of the organization.
+    :vartype process_item_task_pre_complete: ~kuflow.rest.models.ProcessItemDefinitionHook
+    """
+
+    _attribute_map = {
+        "process_item_task_pre_complete": {"key": "processItemTaskPreComplete", "type": "ProcessItemDefinitionHook"},
+    }
+
+    def __init__(
+        self, *, process_item_task_pre_complete: Optional["_models.ProcessItemDefinitionHook"] = None, **kwargs: Any
+    ) -> None:
+        """
+        :keyword process_item_task_pre_complete: A Temporal activity of a worker of the organization.
+        :paramtype process_item_task_pre_complete: ~kuflow.rest.models.ProcessItemDefinitionHook
+        """
+        super().__init__(**kwargs)
+        self.process_item_task_pre_complete = process_item_task_pre_complete
 
 
 class ProcessItemDefinitionNotifications(_serialization.Model):
@@ -6714,7 +6877,7 @@ class ProcessPageItem(AbstractDeleted):
     :vartype state: str or ~kuflow.rest.models.ProcessState
     :ivar process_definition_ref: Required.
     :vartype process_definition_ref: ~kuflow.rest.models.ProcessDefinitionRef
-    :ivar initiator_id: Principal ID.
+    :ivar initiator_id: Principal ID. Required.
     :vartype initiator_id: str
     :ivar tenant_id: Tenant ID. Required.
     :vartype tenant_id: str
@@ -6724,6 +6887,7 @@ class ProcessPageItem(AbstractDeleted):
         "id": {"required": True},
         "state": {"required": True},
         "process_definition_ref": {"required": True},
+        "initiator_id": {"required": True},
         "tenant_id": {"required": True},
     }
 
@@ -6748,6 +6912,7 @@ class ProcessPageItem(AbstractDeleted):
         id: str,  # pylint: disable=redefined-builtin
         state: Union[str, "_models.ProcessState"],
         process_definition_ref: "_models.ProcessDefinitionRef",
+        initiator_id: str,
         tenant_id: str,
         created_by: Optional[str] = None,
         created_at: Optional[datetime.datetime] = None,
@@ -6756,7 +6921,6 @@ class ProcessPageItem(AbstractDeleted):
         deleted_by: Optional[str] = None,
         deleted_at: Optional[datetime.datetime] = None,
         uri: Optional[str] = None,
-        initiator_id: Optional[str] = None,
         **kwargs: Any,
     ) -> None:
         """
@@ -6781,7 +6945,7 @@ class ProcessPageItem(AbstractDeleted):
         :paramtype state: str or ~kuflow.rest.models.ProcessState
         :keyword process_definition_ref: Required.
         :paramtype process_definition_ref: ~kuflow.rest.models.ProcessDefinitionRef
-        :keyword initiator_id: Principal ID.
+        :keyword initiator_id: Principal ID. Required.
         :paramtype initiator_id: str
         :keyword tenant_id: Tenant ID. Required.
         :paramtype tenant_id: str
