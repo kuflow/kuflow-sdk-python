@@ -423,8 +423,7 @@ class ProcessItemOperations:
 
         List all Process Items that have been created and the credentials has access.
 
-        Available sort query values: id, createdAt, lastModifiedAt, claimedAt, completedAt,
-        cancelledAt.
+        Available sort query values: createdAt, lastModifiedAt.
 
         :keyword size: The number of records returned within a single API call. Default value is 25.
         :paramtype size: int
@@ -1145,6 +1144,27 @@ class ProcessItemOperations:
         """Complete a process item task.
 
         Allow to complete a claimed task by the principal.
+
+        When the task has a pre-complete hook (\\ ``ProcessItemDefinitionHooks``\\ ), the hook is
+        called first, and the task is
+        left as it was when it does not let it be completed:
+
+
+        * A bad request (400) when the hook rejects the completion: one error for each of its ``ERROR``
+        messages, with
+          the code ``GLOBAL__VALIDATION`` and the JSON Pointer of its ``path`` in the task (\\
+        ``/value/...``\\ ) as its location
+          when it has one, and with the code ``PROCESS_ITEM__TASK_HOOK_REJECTED`` when it has not.
+        * A failed dependency (424) when the hook fails, with one error whose code tells why:
+          ``PROCESS_ITEM__TASK_HOOK_NOT_PICKED`` (no worker took it in time),
+        ``PROCESS_ITEM__TASK_HOOK_TIMEOUT`` (it did
+          not end in time), ``PROCESS_ITEM__TASK_HOOK_FAILED`` (it failed, or its answer breaks the
+        rules of the hook),
+          ``PROCESS_ITEM__TASK_HOOK_DATA_INVALID`` (the data it answered is not valid for the form of
+        the task) or
+          ``PROCESS_ITEM__TASK_HOOK_DATA_NOT_WRITABLE`` (the data it answered can not be saved). Do not
+        retry it as it
+          is: the hook may have run.
 
         :param id: The resource ID. Required.
         :type id: str

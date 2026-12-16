@@ -512,7 +512,7 @@ class ProcessOperations:
 
         List all the Processes that have been created and the credentials has access.
 
-        Available sort query values: id, createdAt, lastModifiedAt.
+        Available sort query values: createdAt, lastModifiedAt.
 
         :keyword size: The number of records returned within a single API call. Default value is 25.
         :paramtype size: int
