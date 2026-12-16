@@ -287,4 +287,5 @@ class TestKuFlowModelRoundTrip:
             tenant_id=UUID("22222222-2222-2222-2222-222222222222"),
             process_definition_ref=process_definition_ref,
             state="RUNNING",
+            initiator_id=UUID("33333333-3333-3333-3333-333333333333"),
         )
