@@ -40,4 +40,4 @@ __all__ = [
     "register_serializable_models",
 ]
 
-__version__ = "3.9.1.dev0"
+__version__ = "3.10.0"
